@@ -1,0 +1,41 @@
+#' s
+#' @description Travel South
+#' @export
+#'
+s <- function() {
+current <- dplyr::filter(game_state$map_layout, Current_loc)
+
+if(current$Longitude == 30) {
+  message("I am near the border to the Realms of Defon and Cernyw. We are at peace and I wish not to disturb this.")
+} 
+
+else {
+  new <- dplyr::filter(
+    game_state$map_layout, 
+    Longitude == current$Longitude + 1 & Latitude == current$Latitude
+  )
+  
+  if(new$Type == "Water") {
+    message("The water is cold and dark, and swells violently. I would surely drown.")
+  } 
+  
+  else {
+    game_state$map_layout <<- dplyr::mutate(
+      game_state$map_layout,
+      Current_loc = dplyr::case_when(
+        Longitude == new$Longitude & Latitude == new$Latitude ~ TRUE, 
+        TRUE ~ FALSE
+      ),
+      Seen = dplyr::case_when(
+        Longitude %in% c(new$Longitude - 1, new$Longitude, new$Longitude + 1) &
+          Latitude %in% c(new$Latitude - 1, new$Latitude, new$Latitude + 1) ~ TRUE,
+        TRUE ~ Seen
+      ),
+      Colour_vis = dplyr::case_when(Seen ~ Colour_base, TRUE ~ "transparent")
+    )
+    
+    map()
+    
+  }
+}
+}

@@ -1,0 +1,21 @@
+Package: gwynedd
+Title: A Fantasy Role Playing Game in R
+Version: 0.0.0.9000
+Authors@R: 
+    person("Hefin", "Rhys", , "hefin.i.rhys@gmail.com", role = c("aut", "cre"),
+           comment = c(Twitter = "@HRJ21"))
+Description: Gwynedd is a fantasy, text-based role playing game based in R. Players navigate the realm of Gwynedd [ ADD MORE] 
+License: `use_gpl3_license()`
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.2.1
+Depends:
+    R (>= 4.1.0)
+Imports:
+    ggplot2,
+    tibble,
+    dplyr,
+    rsvg
+Remotes:
+    coolbutuseless/ggsvg
+LazyData: true
