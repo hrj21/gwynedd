@@ -3,7 +3,7 @@
 #' @export
 #'
 nw <- function() {
-  current <- dplyr::filter(game_state$map_layout, Current_loc)
+  current <- dplyr::filter(game_state$world, Current_loc)
   
   if(current$Longitude == 1) {
     message("The lands to the North are roamed by Y Gogledd, to venture too far would mean certain death.")
@@ -15,7 +15,7 @@ nw <- function() {
   
   else {
     new <- dplyr::filter(
-      game_state$map_layout, 
+      game_state$world, 
       Longitude == current$Longitude - 1 & Latitude == current$Latitude - 1
     )
     
@@ -24,8 +24,8 @@ nw <- function() {
     } 
     
     else {
-      game_state$map_layout <<- dplyr::mutate(
-        game_state$map_layout,
+      game_state$world <<- dplyr::mutate(
+        game_state$world,
         Current_loc = dplyr::case_when(
           Longitude == new$Longitude & Latitude == new$Latitude ~ TRUE, 
           TRUE ~ FALSE

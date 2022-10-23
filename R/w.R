@@ -3,7 +3,7 @@
 #' @export
 #'
 w <- function() {
-  current <- dplyr::filter(game_state$map_layout, Current_loc)
+  current <- dplyr::filter(game_state$world, Current_loc)
   
   if(current$Latitude == 1) {
     message("To the West lies the land of the Gwyddelig. Fierce warriors indeed, but this fight is not theirs.")
@@ -11,7 +11,7 @@ w <- function() {
   
   else {
     new <- dplyr::filter(
-      game_state$map_layout, 
+      game_state$world, 
       Latitude == current$Latitude - 1 & Longitude == current$Longitude
     )
     
@@ -20,8 +20,8 @@ w <- function() {
     } 
     
     else {
-      game_state$map_layout <<- dplyr::mutate(
-        game_state$map_layout,
+      game_state$world <<- dplyr::mutate(
+        game_state$world,
         Current_loc = dplyr::case_when(
           Longitude == new$Longitude & Latitude == new$Latitude ~ TRUE, 
           TRUE ~ FALSE

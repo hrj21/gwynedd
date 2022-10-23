@@ -3,7 +3,7 @@
 #' @export
 #'
 s <- function() {
-current <- dplyr::filter(game_state$map_layout, Current_loc)
+current <- dplyr::filter(game_state$world, Current_loc)
 
 if(current$Longitude == 30) {
   message("I am near the border to the Realms of Defon and Cernyw. We are at peace and I wish not to disturb this.")
@@ -11,7 +11,7 @@ if(current$Longitude == 30) {
 
 else {
   new <- dplyr::filter(
-    game_state$map_layout, 
+    game_state$world, 
     Longitude == current$Longitude + 1 & Latitude == current$Latitude
   )
   
@@ -20,8 +20,8 @@ else {
   } 
   
   else {
-    game_state$map_layout <<- dplyr::mutate(
-      game_state$map_layout,
+    game_state$world <<- dplyr::mutate(
+      game_state$world,
       Current_loc = dplyr::case_when(
         Longitude == new$Longitude & Latitude == new$Latitude ~ TRUE, 
         TRUE ~ FALSE
