@@ -38,6 +38,7 @@ ne <- function() {
         Colour_vis = dplyr::case_when(Seen ~ Colour_base, TRUE ~ "transparent")
       )
       
+      combat()
       map()
       
     }

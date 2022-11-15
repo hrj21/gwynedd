@@ -15,7 +15,8 @@ Imports:
     ggplot2,
     tibble,
     dplyr,
-    rsvg
+    rsvg,
+    svMisc
 Remotes:
     coolbutuseless/ggsvg
 LazyData: true

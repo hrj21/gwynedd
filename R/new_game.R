@@ -164,6 +164,24 @@ new_game <- function() {
     Enemy_agility    = NA_integer_
   )
   
+  # create enemy LUT
+  game_state$enemy_lut <<- tibble::tribble(
+    ~Enemy            , ~Enemy_level, ~Enemy_health, ~Enemy_armour, ~Enemy_dexterity, ~Enemy_strength, ~Enemy_agility, ~Enemy_desc,
+    "Mari Lwyd"       , NA_integer_ ,       5      ,       0      ,       1         ,       1       ,       1        , "The skeletal remains of a war horse killed in battle, animated and seeking revenge from its human masters.",
+    "Gwyllgi"         , NA_integer_ ,       6      ,       0      ,       2         ,       2       ,       4        , "A fearsome black hound that prowls the plains and grasslands of Gwyneed, killing livestock and farmers alike.",
+    "Gwrach"          , NA_integer_ ,       4      ,       0      ,       4         ,       2       ,       1        , "Gwrachs are vile and manipulative witches that pleasure from tormenting poor vulnerable souls.",
+    "Draig"           , NA_integer_ ,       8      ,       1      ,       2         ,       4       ,       2        , "Revered almost as much as they are feared, Draigs are ferocious fire-breathing reptilians.",
+    "Morgen"          , NA_integer_ ,       4      ,       0      ,       4         ,       2       ,       3        , "Beautiful and magical, Morgens often appear to weary soldiers from bodies of water, ready to pull their victim down to their doom.",
+    "Blodyn Drwg"     , NA_integer_ ,       3      ,       0      ,       1         ,       1       ,       1        , "A poisonous and carnivorous plant of unknown origin.",
+    "Llew Eira"       , NA_integer_ ,       7      ,       0      ,       2         ,       3       ,       1        , "A foul-tempered beast with thick fur, sharpened tusks, and a taste for weary hunters.",
+    "Cawr"            , NA_integer_ ,       8      ,       1      ,       3         ,       4       ,       2        , "A giant made of flesh and wood that is very hardy and very territorial.",
+    "Soldier - Pike"  , NA_integer_ ,       4      ,       0      ,       4         ,       3       ,       2        , "This soldier holds a pike, the end still wet with another's blood.",
+    "Soldier - Club"  , NA_integer_ ,       4      ,       0      ,       5         ,       2       ,       3        , "This soldier wields a crude wooden club and grins at you, eager to use it.",
+    "Soldier - Shield", NA_integer_ ,       3      ,       3      ,       2         ,       1       ,       1        , "Holding a sword and a shield, this soldier is well defended, and knows it.",
+    "Afanc"           , NA_integer_ ,       5      ,       0      ,       1         ,       2       ,       4        , "A reptilian, mud-dwelling creature that spends its days waiting for someone to step too close.",
+    "Llamhigyn Y Dwr" , NA_integer_ ,       4      ,       0      ,       2         ,       1       ,       5        , "A dainty yet malicious creature that dwells in swamps and drinks the blood of unwilling donors"
+  )
+  
   # create player inventory
   game_state$inventory <<- list()
   
