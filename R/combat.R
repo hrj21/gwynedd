@@ -1,4 +1,5 @@
 combat <- function() {
+  # determine if attacked (based on luck)
   if(runif(1, 0, 1) <= 0.2 - (game_state$player_stats$Luck / 120)) {
     # initiate combat
     game_state$combat_status$In_combat <<- TRUE
@@ -50,41 +51,165 @@ combat <- function() {
       )
     }
     
+    # populate the combat status tibble with enemy stats
     game_state$combat_status <<-
       dplyr::filter(game_state$enemy_lut, Enemy == enemy) |> 
       dplyr::mutate(
-        Enemy_level = max(c(sample(c(-2, -1, 0, 1, 2), 1, prob = c(0.1, 0.2, 0.4, 0.2, 0.1)) + game_state$player_stats$Level, 1)),
-        across(where(is.integer), function(.) min(c(max(floor(c(. + Enemy_level/2), 1))), 10))
+        Enemy_level = max(sample(c(-2, -1, 0, 1, 2), 1, prob = c(0.1, 0.2, 0.4, 0.2, 0.1)) + game_state$player_stats$Level, 1),
+        across(where(is.integer), function(.) min(max(floor(c(. + Enemy_level/2), 1)), 10))
         )
     
-    message("You are being attacked by a ", game_state$combat_status$Enemy, "! \n \n", game_state$combat_status$Enemy_desc)
+    # generate initial message
+    message(
+      "You are being attacked by a level ", 
+      game_state$combat_status$Enemy_level, 
+      " ",
+      game_state$combat_status$Enemy, 
+      "! \n \n", 
+      game_state$combat_status$Enemy_desc,
+      "\nThe ",
+      game_state$combat_status$Enemy,
+      " has ",
+      game_state$combat_status$Enemy_health,
+      " health and ",
+      game_state$combat_status$Enemy_armour,
+      " armour. \n"
+    )
     
-    action <- 0
-    
-    while(action == 0) {
-      action <- menu(c("Attack", "Use item", "Flee"), title = "What action will you take?")
-    }
-    
-    if(action == 1) {
-      message("You attack. ")
+    # start combat loop
+    while(!is.na(game_state$combat_status$Enemy_health)) {
       
+      # setup action menu
+      action <- 0
       
-      # for (i in 0:101) {
-      #   svMisc::progress(i, progress.bar = TRUE, max.value = 100)
-      #   Sys.sleep(0.01)
-      #   if (i == 101) message("\nDone!")
-      # }
-      
-      game_state$combat_status <<- tibble::tibble(
-        In_combat        = FALSE,
-        Enemy            = NA_character_,
-        Enemy_level      = NA_integer_,
-        Enemy_health     = NA_integer_,
-        Enemy_armour     = NA_integer_,
-        Enemy_dexterity  = NA_integer_,
-        Enemy_strength   = NA_integer_,
-        Enemy_agility    = NA_integer_
-      )
+      while(action == 0) {
+        action <- menu(c("Attack", "Use item", "Flee"), title = "What action will you take?")
+        
+        # attack sequence
+        if(action == 1) {
+          message("You attack. ")
+          
+          # determine if the attack is successful (based on player dexterity and enemy agility)
+          success_prob <- max(0.6, 0.3+(game_state$combat_status$Enemy_agility/ 10) * ((game_state$player_stats$Dexterity - 1) / 9) + 0.7-(game_state$combat_status$Enemy_agility/ 10))
+          success <- runif(1, 0, 1) <= success_prob
+          
+          # determine attack power if any (based on player strength)
+          attack_power <- if(!success) {
+            0
+          } else {
+            max(0, sample(game_state$player_stats$Strength:(game_state$player_stats$Strength+5), size = 1, prob = c(0.29, 0.24, 0.19, 0.14, 0.09, 0.05)))
+          }
+          
+          # determine damage if any (based on enemy armour)
+          damage <- max(0, attack_power - game_state$combat_status$Enemy_armour)
+          
+          # alter enemy health
+          game_state$combat_status$Enemy_health <- max(game_state$combat_status$Enemy_health - damage, 0)
+          
+          # attack outcome message
+          message(
+            ifelse(success,
+              paste0("Your attack landed!\n", 
+                     "Your attack strength was ", 
+                     attack_power, 
+                     ". The ",
+                     game_state$combat_status$Enemy,
+                     " has ",
+                     game_state$combat_status$Enemy_armour,
+                     " armour, so your attack did ",
+                     damage,
+                     " damage."
+              ), "Your attack missed!")
+          )
+          
+          # check if enemy is dead and  break if so
+          if(game_state$combat_status$Enemy_health < 1) {
+            message("\nThe ", game_state$combat_status$Enemy, " is dead!")
+            
+            ## check if gold is dropped
+            gold <- rpois(1, game_state$player_stats$Luck * game_state$combat_status$Enemy_level)
+            
+            if(gold > 0) {
+              game_state$inventory$Gold <- game_state$inventory$Gold + gold
+              message(
+                "\nThe ", 
+                game_state$combat_status$Enemy, 
+                " dropped ",
+                gold,
+                " gold."
+              )
+            }
+            
+            ## collect XP
+            xp <- (game_state$combat_status$Enemy_level + sample(c(0, 1, 2, 3, 4, 5), 1)) * 10
+            game_state$player_stats$Experience <- game_state$player_stats$Experience + xp
+            
+            message("You gained ", xp, " experience.")
+            
+            game_state$combat_status <<- tibble::tibble(
+              In_combat        = FALSE,
+              Enemy            = NA_character_,
+              Enemy_level      = NA_integer_,
+              Enemy_health     = NA_integer_,
+              Enemy_armour     = NA_integer_,
+              Enemy_dexterity  = NA_integer_,
+              Enemy_strength   = NA_integer_,
+              Enemy_agility    = NA_integer_
+            )
+            
+            break()
+          }
+          
+          # determine if the enemy attack is successful (based on enemy dexterity and player agility)
+          success_prob <- max(0.5, 0.3+(game_state$player_stats$Agility/ 10) * ((game_state$combat_status$Enemy_dexterity - 1) / 9) + 0.7-(game_state$player_stats$Agility/ 10))
+          success <- runif(1, 0, 1) <= success_prob
+          message("\nThe ", game_state$combat_status$Enemy, " attacks you.")
+          
+          # determine damage if any (based on enemy strength and player armour)
+          damage <- if(!success) {
+            0
+          } else {
+            max(0, game_state$combat_status$Enemy_strength - game_state$player_stats$Armour)
+          }
+          
+          # alter player health
+          game_state$player_stats$Health <- max(game_state$player_stats$Health- damage, 0)
+          
+          # attack outcome message
+          message(
+            ifelse(
+              success, 
+              paste0("The ", game_state$combat_status$Enemy, "'s attack landed!\n"), 
+              paste0("The ", game_state$combat_status$Enemy, "'s attack missed!\n")
+            ),
+            "The ",
+            game_state$combat_status$Enemy,
+            " did ",
+            damage,
+            " damage.\nYou have ",
+            game_state$player_stats$Health,
+            " health and ",
+            game_state$player_stats$Armour,
+            " armour."
+          )
+          
+          # generate short message
+          message(
+            "\nYou are being attacked by a level ", 
+            game_state$combat_status$Enemy_level, 
+            " ",
+            game_state$combat_status$Enemy, 
+            "! \n", 
+            "The ",
+            game_state$combat_status$Enemy,
+            " has ",
+            game_state$combat_status$Enemy_health,
+            " health and ",
+            game_state$combat_status$Enemy_armour,
+            " armour. \n"
+          )
+          
+        }
     }
     
     if(action == 2) {
@@ -116,9 +241,10 @@ combat <- function() {
         Enemy_agility    = NA_integer_
       )
     }
+    }
   }
-
-
-  print(game_state$combat_status)
-  
 }
+
+
+
+  

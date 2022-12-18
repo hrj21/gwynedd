@@ -143,13 +143,14 @@ new_game <- function() {
   
   # create player stats table
   game_state$player_stats <<- tibble::tibble(
-    Level     = 1,
-    Health    = 10,
-    Armour    = 0,
-    Dexterity = 1,
-    Strength  = 1,
-    Agility   = 1,
-    Luck      = 1
+    Level      = 1,
+    Experience = 0,
+    Health     = 10,
+    Armour     = 0,
+    Dexterity  = 1,
+    Strength   = 1,
+    Agility    = 1,
+    Luck       = 1
   )
   
   # create combat table
@@ -183,7 +184,9 @@ new_game <- function() {
   )
   
   # create player inventory
-  game_state$inventory <<- list()
+  game_state$inventory <<- list(
+    Gold = 0
+  )
   
   # draw the map
   map()
