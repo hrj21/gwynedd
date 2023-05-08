@@ -61,7 +61,8 @@ combat <- function() {
     
     # generate initial message
     message(
-      "You are being attacked by a level ", 
+      "__________________________________________________________________________\n",
+      "\n You are being attacked by a level ", 
       game_state$combat_status$Enemy_level, 
       " ",
       game_state$combat_status$Enemy, 
@@ -97,7 +98,7 @@ combat <- function() {
           attack_power <- if(!success) {
             0
           } else {
-            max(0, sample(game_state$player_stats$Strength:(game_state$player_stats$Strength+5), size = 1, prob = c(0.29, 0.24, 0.19, 0.14, 0.09, 0.05)))
+            max(0, sample(game_state$player_stats$Strength:(game_state$player_stats$Strength + 5), size = 1, prob = c(0.29, 0.24, 0.19, 0.14, 0.09, 0.05)))
           }
           
           # determine damage if any (based on enemy armour)
@@ -146,6 +147,8 @@ combat <- function() {
             
             message("You gained ", xp, " experience.")
             
+            map()
+            
             game_state$combat_status <<- tibble::tibble(
               In_combat        = FALSE,
               Enemy            = NA_character_,
@@ -174,6 +177,7 @@ combat <- function() {
           
           # alter player health
           game_state$player_stats$Health <- max(game_state$player_stats$Health- damage, 0)
+          map()
           
           # attack outcome message
           message(
@@ -195,6 +199,7 @@ combat <- function() {
           
           # generate short message
           message(
+            "\n__________________________________________________________________________\n",
             "\nYou are being attacked by a level ", 
             game_state$combat_status$Enemy_level, 
             " ",

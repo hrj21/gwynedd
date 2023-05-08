@@ -169,7 +169,7 @@ new_game <- function() {
   game_state$enemy_lut <<- tibble::tribble(
     ~Enemy            , ~Enemy_level, ~Enemy_health, ~Enemy_armour, ~Enemy_dexterity, ~Enemy_strength, ~Enemy_agility, ~Enemy_desc,
     "Mari Lwyd"       , NA_integer_ ,       5      ,       0      ,       1         ,       1       ,       1        , "The skeletal remains of a war horse killed in battle, animated and seeking revenge from its human masters.",
-    "Gwyllgi"         , NA_integer_ ,       6      ,       0      ,       2         ,       2       ,       4        , "A fearsome black hound that prowls the plains and grasslands of Gwyneed, killing livestock and farmers alike.",
+    "Gwyllgi"         , NA_integer_ ,       6      ,       0      ,       2         ,       2       ,       4        , "A fearsome black hound that prowls the plains and grasslands of Gwynedd, killing livestock and farmers alike.",
     "Gwrach"          , NA_integer_ ,       4      ,       0      ,       4         ,       2       ,       1        , "Gwrachs are vile and manipulative witches that pleasure from tormenting poor vulnerable souls.",
     "Draig"           , NA_integer_ ,       8      ,       1      ,       2         ,       4       ,       2        , "Revered almost as much as they are feared, Draigs are ferocious fire-breathing reptilians.",
     "Morgen"          , NA_integer_ ,       4      ,       0      ,       4         ,       2       ,       3        , "Beautiful and magical, Morgens often appear to weary soldiers from bodies of water, ready to pull their victim down to their doom.",
@@ -189,5 +189,5 @@ new_game <- function() {
   )
   
   # draw the map
-  map()
+  #map()
 }
