@@ -51,13 +51,22 @@ combat <- function() {
       )
     }
     
+    ## building
+    else if(grepl("Bridge", current_type)) {
+      enemy <- sample(
+        c("Soldier - Pike", "Soldier - Club", "Soldier - Shield"),
+        size = 1,
+        prob = c(0.3, 0.3, 0.4)
+      )
+    }
+    
     # populate the combat status tibble with enemy stats
     game_state$combat_status <<-
       dplyr::filter(game_state$enemy_lut, Enemy == enemy) |> 
       dplyr::mutate(
         Enemy_level = max(sample(c(-2, -1, 0, 1, 2), 1, prob = c(0.1, 0.2, 0.4, 0.2, 0.1)) + game_state$player_stats$Level, 1),
-        across(where(is.integer), function(.) min(max(floor(c(. + Enemy_level/2), 1)), 10))
-        )
+        across(where(is.integer), function(.) min(max(floor(c(. + Enemy_level/2)), 1), 10))
+      )
     
     # generate initial message
     message(
@@ -110,17 +119,17 @@ combat <- function() {
           # attack outcome message
           message(
             ifelse(success,
-              paste0("Your attack landed!\n", 
-                     "Your attack strength was ", 
-                     attack_power, 
-                     ". The ",
-                     game_state$combat_status$Enemy,
-                     " has ",
-                     game_state$combat_status$Enemy_armour,
-                     " armour, so your attack did ",
-                     damage,
-                     " damage."
-              ), "Your attack missed!")
+                   paste0("Your attack landed!\n", 
+                          "Your attack strength was ", 
+                          attack_power, 
+                          ". The ",
+                          game_state$combat_status$Enemy,
+                          " has ",
+                          game_state$combat_status$Enemy_armour,
+                          " armour, so your attack did ",
+                          damage,
+                          " damage."
+                   ), "Your attack missed!")
           )
           
           # check if enemy is dead and  break if so
@@ -160,7 +169,7 @@ combat <- function() {
               Enemy_agility    = NA_integer_
             )
             
-            break()
+            break
           }
           
           # determine if the enemy attack is successful (based on enemy dexterity and player agility)
@@ -215,41 +224,75 @@ combat <- function() {
           )
           
         }
-    }
-    
-    if(action == 2) {
-      message("You used an item")
+      }
       
-      game_state$combat_status <<- tibble::tibble(
-        In_combat        = FALSE,
-        Enemy            = NA_character_,
-        Enemy_level      = NA_integer_,
-        Enemy_health     = NA_integer_,
-        Enemy_armour     = NA_integer_,
-        Enemy_dexterity  = NA_integer_,
-        Enemy_strength   = NA_integer_,
-        Enemy_agility    = NA_integer_
-      )
-    }
-    
-    if(action == 3) {
-      message("You ran away")
+      if(action == 2) {
+        message("You used an item")
+        
+        game_state$combat_status <<- tibble::tibble(
+          In_combat        = FALSE,
+          Enemy            = NA_character_,
+          Enemy_level      = NA_integer_,
+          Enemy_health     = NA_integer_,
+          Enemy_armour     = NA_integer_,
+          Enemy_dexterity  = NA_integer_,
+          Enemy_strength   = NA_integer_,
+          Enemy_agility    = NA_integer_
+        )
+      }
       
-      game_state$combat_status <<- tibble::tibble(
-        In_combat        = FALSE,
-        Enemy            = NA_character_,
-        Enemy_level      = NA_integer_,
-        Enemy_health     = NA_integer_,
-        Enemy_armour     = NA_integer_,
-        Enemy_dexterity  = NA_integer_,
-        Enemy_strength   = NA_integer_,
-        Enemy_agility    = NA_integer_
-      )
-    }
+      if(action == 3) {
+        
+        # does player have gold?
+        if(game_state$inventory$Gold > 0) {
+          # calculate how much gold is lost
+          gold_dropped <- max(ceiling(0.1 * game_state$inventory$Gold), 5)
+          gold_dropped <- min(gold_dropped, game_state$inventory$Gold)
+          message("You ran away but lost ", gold_dropped, " gold while fleeing.")
+          game_state$inventory$Gold <- max(game_state$inventory$Gold - gold_dropped, 0)
+          map()
+          
+          # end combat
+          game_state$combat_status <<- tibble::tibble(
+            In_combat        = FALSE,
+            Enemy            = NA_character_,
+            Enemy_level      = NA_integer_,
+            Enemy_health     = NA_integer_,
+            Enemy_armour     = NA_integer_,
+            Enemy_dexterity  = NA_integer_,
+            Enemy_strength   = NA_integer_,
+            Enemy_agility    = NA_integer_
+          )
+        } else{ # otherwise lose health
+          damage <- game_state$combat_status$Enemy_strength
+          game_state$player_stats$Health <- max(game_state$player_stats$Health - damage, 0)
+          message("You ran away but took ", damage, " damage while fleeing.")
+          
+          # test for death
+          if(game_state$player_stats$Health < 1) {
+            message("You were killed by the ", game_state$combat_status$Enemy, "!")
+            message("Your part in this story is over.")
+            message("GAME OVER")
+            rm(list=ls(), pos = 1)
+            break
+          }
+          
+          # end combat
+          game_state$combat_status <<- tibble::tibble(
+            In_combat        = FALSE,
+            Enemy            = NA_character_,
+            Enemy_level      = NA_integer_,
+            Enemy_health     = NA_integer_,
+            Enemy_armour     = NA_integer_,
+            Enemy_dexterity  = NA_integer_,
+            Enemy_strength   = NA_integer_,
+            Enemy_agility    = NA_integer_
+          )
+        }
+      }
     }
   }
 }
 
 
 
-  

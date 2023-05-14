@@ -39,11 +39,12 @@ map <- function() {
   # stats_plot_right
   stats_plot_right <- tibble::tribble(
     ~x, ~y, ~text,
-    1,   4, paste("Level\t\t",      game_state$player_stats$Level),
-    1,   3, paste("Experience\t", game_state$player_stats$Experience),
-    1,   2, paste("Health\t\t",     game_state$player_stats$Health),
-    1,   1, paste("Armour\t\t",     game_state$player_stats$Armour),
-    1,   0, paste("Ambush prob.\t", round(0.2 - (game_state$player_stats$Luck / 120), 3))
+    1,   5, paste("Level\t\t",      game_state$player_stats$Level),
+    1,   4, paste("Experience\t",   game_state$player_stats$Experience),
+    1,   3, paste("Health\t\t",     game_state$player_stats$Health),
+    1,   2, paste("Armour\t\t",     game_state$player_stats$Armour),
+    1,   1, paste("Ambush prob.\t", round(0.2 - (game_state$player_stats$Luck / 120), 3)),
+    1,   0, paste("Gold\t\t",      game_state$inventory$Gold)
   ) |> 
     ggplot2::ggplot(ggplot2::aes(x, y, label = text)) +
     ggplot2::geom_text(hjust = 0) +
@@ -53,7 +54,8 @@ map <- function() {
   
   # get image for location 
   # TODO: MAKE DYNAMIC
-  photo <- jpeg::readJPEG(system.file("art", "4249673784_realistic_photo_of_inside_castle.png-1024x.jpg", package = "gwynedd"))
+  # photo <- jpeg::readJPEG(system.file("art", "4249673784_realistic_photo_of_inside_castle.png-1024x.jpg", package = "gwynedd"))
+  photo <- sample(game_state$imgs, 1)[[1]]
   
   # create image plot
   photo_plot <- ggplot2::ggplot() +
