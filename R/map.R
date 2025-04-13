@@ -28,7 +28,7 @@ map <- function() {
   ) |> 
     ggplot2::ggplot(ggplot2::aes(x, y)) +
     ggplot2::geom_errorbarh(data = errorbar_data, ggplot2::aes(y = y), inherit.aes = FALSE, xmin = 1, xmax = 10, height = 0.2) +
-    ggplot2::geom_text(data = errorbar_data, ggplot2::aes(label = label, y = y + 0.2), hjust = 0) +
+    ggplot2::geom_text(data = errorbar_data, ggplot2::aes(label = label, y = y + 0.2), hjust = 0, family = "mono") +
     ggplot2::annotate(geom = "segment", x = 2, xend = 2, y = -0.05, yend = 0.05) +
     ggplot2::geom_segment(data = tick_data, ggplot2::aes(x = Var2, xend = Var2, y = y, yend = yend)) +
     ggplot2::geom_point(shape = 21, size = 3, col = "white", fill = "black") +
@@ -38,30 +38,24 @@ map <- function() {
   
   # stats_plot_right
   stats_plot_right <- tibble::tribble(
-    ~x, ~y, ~text,
-    1,   5, paste("Level\t\t",      game_state$player_stats$Level),
-    1,   4, paste("Experience\t",   game_state$player_stats$Experience),
-    1,   3, paste("Health\t\t",     game_state$player_stats$Health),
-    1,   2, paste("Armour\t\t",     game_state$player_stats$Armour),
-    1,   1, paste("Ambush prob.\t", round(0.2 - (game_state$player_stats$Luck / 120), 3)),
-    1,   0, paste("Gold\t\t",      game_state$inventory$Gold)
+    ~x, ~y, ~label, ~value,
+    1,   5, "Level",      game_state$player_stats$Level,
+    1,   4, "Experience",   game_state$player_stats$Experience,
+    1,   3, "Health",     game_state$player_stats$Health,
+    1,   2, "Armour",     game_state$player_stats$Armour,
+    1,   1, "Ambush prob.", round(0.2 - (game_state$player_stats$Luck / 120), 3),
+    1,   0, "Gold",      game_state$inventory$Gold
   ) |> 
+    dplyr::mutate(
+      label = stringr::str_pad(label, width = 13, side = "right"),
+      value = as.character(value),
+      text = paste0(label, value)
+    ) |>
     ggplot2::ggplot(ggplot2::aes(x, y, label = text)) +
-    ggplot2::geom_text(hjust = 0) +
+    ggplot2::geom_text(hjust = 0, family = "mono") +
     ggplot2::scale_x_continuous(limits = c(1, 5)) +
     ggplot2::scale_y_continuous(limits = c(-1, 5)) +
     ggplot2::theme_void()
-  
-  # get image for location 
-  # TODO: MAKE DYNAMIC
-  # photo <- jpeg::readJPEG(system.file("art", "4249673784_realistic_photo_of_inside_castle.png-1024x.jpg", package = "gwynedd"))
-  photo <- sample(game_state$imgs, 1)[[1]]
-  
-  # create image plot
-  photo_plot <- ggplot2::ggplot() +
-    ggpubr::background_image(photo) + 
-    ggplot2::coord_fixed() +
-    ggplot2::theme(panel.background = ggplot2::element_blank())
 
   # get svg icon data for map_plot
   svg_loc <- system.file("icons", "sword_white_bold.svg", package = "gwynedd")
@@ -83,11 +77,11 @@ map <- function() {
 #BBBB##
 ABBBBCC
 ABBBBCC
-ABBBBDD
+ABBBBCC
 #BBBB##
 "
   
   # build patchwork
-  patchwork::wrap_plots(stats_plot_left, map_plot, photo_plot, stats_plot_right) + 
+  patchwork::wrap_plots(stats_plot_left, map_plot, stats_plot_right) + 
     patchwork::plot_layout(design = layout)
 }

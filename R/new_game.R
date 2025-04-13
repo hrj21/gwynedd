@@ -188,9 +188,6 @@ new_game <- function() {
     Gold = 0
   )
   
-  # read the raster file
-  game_state$imgs <<- readRDS(system.file("art", "rasters.RDS", package = "gwynedd"))
-  
   # draw the map
   map()
 }
