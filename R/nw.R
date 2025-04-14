@@ -39,6 +39,12 @@ nw <- function() {
       )
       
       combat()
+      
+      if(game_state$player_stats$Health < 1) {
+        rm(game_state, pos = 1)
+        return(invisible(NULL))
+      }
+      
       map()
       
     }

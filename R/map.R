@@ -32,7 +32,7 @@ map <- function() {
     ggplot2::annotate(geom = "segment", x = 2, xend = 2, y = -0.05, yend = 0.05) +
     ggplot2::geom_segment(data = tick_data, ggplot2::aes(x = Var2, xend = Var2, y = y, yend = yend)) +
     ggplot2::geom_point(shape = 21, size = 3, col = "white", fill = "black") +
-    ggplot2::coord_fixed(ratio = 12) +
+    ggplot2::coord_fixed(ratio = 12, clip = "off") +
     ggplot2:: scale_x_continuous(breaks = 1:10, labels = 1:10, expand = c(0.2, 0.2)) +
     ggplot2::theme_void()
   
@@ -55,7 +55,8 @@ map <- function() {
     ggplot2::geom_text(hjust = 0, family = "mono") +
     ggplot2::scale_x_continuous(limits = c(1, 5)) +
     ggplot2::scale_y_continuous(limits = c(-1, 5)) +
-    ggplot2::theme_void()
+    ggplot2::theme_void() +
+    ggplot2::coord_cartesian(clip = "off") 
 
   # get svg icon data for map_plot
   svg_loc <- system.file("icons", "sword_white_bold.svg", package = "gwynedd")
@@ -75,9 +76,9 @@ map <- function() {
   # define layout
   layout <- "
 #BBBB##
+ABBBB##
 ABBBBCC
-ABBBBCC
-ABBBBCC
+ABBBB##
 #BBBB##
 "
   

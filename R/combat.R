@@ -206,6 +206,15 @@ combat <- function() {
             " armour."
           )
           
+          # test for death
+          if(game_state$player_stats$Health < 1) {
+            message("You were killed by the ", game_state$combat_status$Enemy, "!")
+            message("Your part in this story is over.")
+            message("GAME OVER")
+            game_state$combat_status$Enemy_health <- NA 
+            break
+          }
+          
           # generate short message
           message(
             "\n__________________________________________________________________________\n",
@@ -273,7 +282,7 @@ combat <- function() {
             message("You were killed by the ", game_state$combat_status$Enemy, "!")
             message("Your part in this story is over.")
             message("GAME OVER")
-            rm(list=ls(), pos = 1)
+            game_state$combat_status$Enemy_health <- NA 
             break
           }
           
