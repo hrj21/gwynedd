@@ -2,6 +2,8 @@
 
 export(e)
 export(instructions)
+export(inventory)
+export(level_up)
 export(load_game)
 export(map)
 export(n)

@@ -24,6 +24,15 @@ combat <- function() {
       )
     }
     
+    ## forest
+    else if(grepl("Forest", current_type)) {
+      enemy <- sample(
+        c("Gwyllgi", "Gwrach", "Morgen", "Blodyn Drwg", "Llamhigyn Y Dwr"),
+        size = 1,
+        prob = c(0.1, 0.1, 0.1, 0.1, 0.2, 0.4)
+      )
+    }
+    
     ## ice
     else if(grepl("Ice", current_type)) {
       enemy <- sample(
@@ -155,6 +164,24 @@ combat <- function() {
             game_state$player_stats$Experience <- game_state$player_stats$Experience + xp
             
             message("You gained ", xp, " experience.")
+            
+            ## check for level up
+            curr_level <- max(
+              game_state$xp_table$Level[game_state$xp_table$Total_XP <= game_state$player_stats$Experience]
+            )
+            if(curr_level > game_state$player_stats$Level) {
+              
+              levels_gained <- curr_level - game_state$player_stats$Level
+              game_state$player_stats$LevelUps <- game_state$player_stats$LevelUps + levels_gained
+              game_state$player_stats$Level <- curr_level
+              
+              message(paste0(
+                "\nYou have leveled up! ",
+                "You gained ", levels_gained, " level", ifelse(levels_gained > 1, "s", ""), 
+                " and are now level ", curr_level, ". Use ", crayon::bold("level_up()"), 
+                " to improve your character traits."
+              ))
+            }
             
             map()
             

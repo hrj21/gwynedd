@@ -182,7 +182,8 @@ instructions()
     Dexterity  = 1,
     Strength   = 1,
     Agility    = 1,
-    Luck       = 1
+    Luck       = 1,
+    LevelUps   = 0
   )
   
   # create combat table
@@ -217,8 +218,29 @@ instructions()
   
   # create player inventory
   game_state$inventory <<- list(
-    Gold = 0
+    "Gold" = 0, "Items" = c("Rusty sword")
   )
+  
+  # create xp-level table
+  generate_xp_table <- function(levels = 45, base_xp = 50, growth_rate = 0.08) {
+    xp_total <- numeric(levels)
+    xp_total[1] <- 0  # Level 1 starts at 0 XP
+    
+    for (i in 2:levels) {
+      xp_increase <- base_xp * (1 + growth_rate)^(i - 2)
+      xp_total[i] <- xp_total[i - 1] + round(xp_increase)
+    }
+    
+    xp_table <- data.frame(
+      Level = 1:levels,
+      Total_XP = xp_total
+    )
+    
+    xp_table
+  }
+  
+  game_state$xp_table <<- generate_xp_table()
+  
   
   # draw the map
   map()
