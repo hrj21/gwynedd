@@ -262,20 +262,58 @@ combat <- function() {
         }
       }
       
-      if(action == 2) {
-        message("You used an item")
-        
-        game_state$combat_status <<- tibble::tibble(
-          In_combat        = FALSE,
-          Enemy            = NA_character_,
-          Enemy_level      = NA_integer_,
-          Enemy_health     = NA_integer_,
-          Enemy_armour     = NA_integer_,
-          Enemy_dexterity  = NA_integer_,
-          Enemy_strength   = NA_integer_,
-          Enemy_agility    = NA_integer_
-        )
+      if (action == 2) {
+        repeat {
+          useables <- c("Healing cawl")  # add more here
+          
+          # Find usable items in inventory
+          usable_indices <- which(game_state$inventory$Items %in% useables)
+          available_useables <- game_state$inventory$Items[usable_indices]
+          
+          if (length(available_useables) == 0) {
+            message("You rummage through your pack... but you have no usable items!")
+            break  # Go back to main menu
+          }
+          
+          choice <- menu(available_useables, title = "Select an item to use (0 to cancel):")
+          
+          if (choice == 0) {
+            message("You decided not to use anything.")
+            break  # Return to main menu without consuming item or turn
+          }
+          
+          selected_index <- usable_indices[choice]
+          item_used <- game_state$inventory$Items[selected_index]
+          
+          # Flag to determine if item was consumed
+          item_consumed <- TRUE
+          
+          # Apply item effects (expand as needed)
+          if (item_used == "Healing cawl") {
+            if (game_state$player_stats$Health >= game_state$player_stats$MaxHealth) {
+              message("You're already at maximum health.")
+              item_consumed <- FALSE
+            } else {
+              old_health <- game_state$player_stats$Health 
+              new_health <- min(old_health + 5, game_state$player_stats$MaxHealth)
+              game_state$player_stats$Health <- new_health
+              message(paste("You healed", new_health - old_health, "points."))
+              map()
+            }
+          
+          # Remove item if consumed
+          if (item_consumed) {
+            game_state$inventory$Items <- game_state$inventory$Items[-selected_index]
+            message("You now have ", game_state$player_stats$Health, " health and ", game_state$player_stats$Armour, " armour.")
+            break  # Exit and allow enemy turn
+          } else {
+            message("You kept the ", item_used, " for later.")
+            # Loop again to allow player to pick something else
+          }
+          }
+        }
       }
+      
       
       if(action == 3) {
         

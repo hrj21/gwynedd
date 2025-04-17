@@ -183,7 +183,8 @@ instructions()
     Strength   = 1,
     Agility    = 1,
     Luck       = 1,
-    LevelUps   = 0
+    LevelUps   = 0,
+    MaxHealth  = 10
   )
   
   # create combat table
@@ -218,7 +219,7 @@ instructions()
   
   # create player inventory
   game_state$inventory <<- list(
-    "Gold" = 0, "Items" = c("Rusty sword")
+    "Gold" = 0, "Items" = c("Rusty sword", "Healing cawl")
   )
   
   # create xp-level table
