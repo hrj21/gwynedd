@@ -4,6 +4,14 @@
 #' Used to upgrade one of Dexterity, Strength, Agility, and Luck once the player has
 #' leveled up.
 #' 
+#' Dexterity increases likelihood of your attacks landing.
+#' 
+#' Strength increases the damage of your attacks and increases your maximum health.
+#' 
+#' Agility decreases likelihood of enemy attacks landing.
+#' 
+#' Luck increases the amount of gold you find and decreases the probability of being ambushed.
+#' 
 #'
 #' @export
 #'
@@ -32,6 +40,10 @@ level_up <- function() {
       if (game_state$player_stats[[selected_trait]] >= 10) {
         message(paste0(selected_trait, " is already fully upgraded! Choose another trait."))
         next
+      }
+      
+      if (choice == 2) {
+        game_state$player_stats$MaxHealth <- game_state$player_stats$MaxHealth + 1
       }
       
       game_state$player_stats[[selected_trait]] <<- game_state$player_stats[[selected_trait]] + 1

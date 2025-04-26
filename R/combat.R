@@ -29,7 +29,7 @@ combat <- function() {
       enemy <- sample(
         c("Gwyllgi", "Gwrach", "Morgen", "Blodyn Drwg", "Llamhigyn Y Dwr"),
         size = 1,
-        prob = c(0.1, 0.1, 0.1, 0.1, 0.2, 0.4)
+        prob = c(0.1, 0.1, 0.1, 0.1, 0.1, 0.4)
       )
     }
     

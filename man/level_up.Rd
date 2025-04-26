@@ -9,4 +9,12 @@ level_up()
 \description{
 Used to upgrade one of Dexterity, Strength, Agility, and Luck once the player has
 leveled up.
+
+Dexterity increases likelihood of your attacks landing.
+
+Strength increases the damage of your attacks and increases your maximum health.
+
+Agility decreases likelihood of enemy attacks landing.
+
+Luck increases the amount of gold you find and decreases the probability of being ambushed.
 }
