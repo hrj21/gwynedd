@@ -33,18 +33,18 @@ map <- function() {
     ggplot2::geom_segment(data = tick_data, ggplot2::aes(x = Var2, xend = Var2, y = y, yend = yend)) +
     ggplot2::geom_point(shape = 21, size = 3, col = "white", fill = "black") +
     ggplot2::coord_fixed(ratio = 12, clip = "off") +
-    ggplot2:: scale_x_continuous(breaks = 1:10, labels = 1:10, expand = c(0.2, 0.2)) +
+    ggplot2::scale_x_continuous(breaks = 1:10, labels = 1:10, expand = c(0.2, 0.2)) +
     ggplot2::theme_void()
   
   # stats_plot_right
   stats_plot_right <- tibble::tribble(
     ~x, ~y, ~label, ~value,
-    1,   5, "Level",      game_state$player_stats$Level,
+    1,   5, "Level",        game_state$player_stats$Level,
     1,   4, "Experience",   game_state$player_stats$Experience,
-    1,   3, "Health",     game_state$player_stats$Health,
-    1,   2, "Armour",     game_state$player_stats$Armour,
+    1,   3, "Health",       game_state$player_stats$Health,
+    1,   2, "Armour",       game_state$player_stats$Armour,
     1,   1, "Ambush prob.", round(0.2 - (game_state$player_stats$Luck / 120), 3),
-    1,   0, "Gold",      game_state$inventory$Gold
+    1,   0, "Gold",         game_state$inventory$Gold
   ) |> 
     dplyr::mutate(
       label = stringr::str_pad(label, width = 13, side = "right"),

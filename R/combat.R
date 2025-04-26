@@ -6,6 +6,7 @@ combat <- function() {
     
     # select enemy
     current_type <- dplyr::filter(game_state$world, Current_loc)$Type
+    
     ## plain
     if(grepl("Plain", current_type)) {
       enemy <- sample(
@@ -29,7 +30,7 @@ combat <- function() {
       enemy <- sample(
         c("Gwyllgi", "Gwrach", "Morgen", "Blodyn Drwg", "Llamhigyn Y Dwr"),
         size = 1,
-        prob = c(0.1, 0.1, 0.1, 0.1, 0.1, 0.4)
+        prob = c(0.1, 0.1, 0.1, 0.1, 0.4)
       )
     }
     
@@ -365,6 +366,9 @@ combat <- function() {
         }
       }
     }
+  }
+  else {
+    generic_env_message()
   }
 }
 
