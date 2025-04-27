@@ -69,7 +69,7 @@ instructions()
   )
   
   # create game map
-  game_state$world <<- tibble::tibble(
+  game_state$world <- tibble::tibble(
     Longitude   = rep(1:30, each = 30),
     Latitude    = rep(1:30, 30),
     Seen        = c(rep(FALSE, 837), rep(TRUE, 3), rep(FALSE, 27), rep(TRUE, 3), rep(FALSE, 27), rep(TRUE, 3)),
@@ -167,14 +167,14 @@ instructions()
     )
   )
   
-  game_state$world <<- dplyr::mutate(
+  game_state$world <- dplyr::mutate(
     game_state$world, 
     Colour_base = colours[Type],
     Colour_vis = dplyr::case_when(Seen ~ Colour_base, TRUE ~ "transparent")
   )
   
   # create player stats table
-  game_state$player_stats <<- tibble::tibble(
+  game_state$player_stats <- tibble::tibble(
     Level      = 1,
     Experience = 0,
     Health     = 10,
@@ -188,7 +188,7 @@ instructions()
   )
   
   # create combat table
-  game_state$combat_status <<- tibble::tibble(
+  game_state$combat_status <- tibble::tibble(
     In_combat        = FALSE,
     Enemy            = NA_character_,
     Enemy_level      = NA_integer_,
@@ -200,7 +200,7 @@ instructions()
   )
   
   # create enemy LUT
-  game_state$enemy_lut <<- tibble::tribble(
+  game_state$enemy_lut <- tibble::tribble(
     ~Enemy            , ~Enemy_level, ~Enemy_health, ~Enemy_armour, ~Enemy_dexterity, ~Enemy_strength, ~Enemy_agility, ~Enemy_desc,
     "Mari Lwyd"       , NA_integer_ ,       5      ,       0      ,       1         ,       1       ,       1        , "The skeletal remains of a war horse killed in battle, animated and seeking revenge from its human masters.",
     "Gwyllgi"         , NA_integer_ ,       6      ,       0      ,       2         ,       2       ,       4        , "A fearsome black hound that prowls the plains and grasslands of Gwynedd, killing livestock and farmers alike.",
@@ -218,8 +218,8 @@ instructions()
   )
   
   # create player inventory
-  game_state$inventory <<- list(
-    "Gold" = 0, "Items" = c("Rusty sword", "Healing cawl")
+  game_state$inventory <- list(
+    "Gold" = 0, "Items" = c("Rusty sword", "Healing cawl", "Healing cawl")
   )
   
   # create xp-level table
@@ -240,8 +240,17 @@ instructions()
     xp_table
   }
   
-  game_state$xp_table <<- generate_xp_table()
+  game_state$xp_table <- generate_xp_table()
   
+  # create quests tracker
+  game_state$quests <- data.frame(
+    Name = c("Missing daughter"),
+    Description = c(
+      "A father in the Burned Hamlet begged you to find his daughter. She was last seen in the North-Western plains."
+    ), 
+    Status = "Hidden",
+    Substatus = 0
+  )
   
   # draw the map
   map()
