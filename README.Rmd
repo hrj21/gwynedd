@@ -15,13 +15,11 @@ knitr::opts_chunk$set(
 
 # gwynedd
 
-<!-- badges: start -->
-`r lifecycle::badge('experimental')`
-<!-- badges: end -->
+![](man/figures/lifecycle-experimental.svg)
 
 Welcome to gwynedd, a fantasy role playing game based in R! Your land is under siege from the imperial army, whose invasion has awakened ancient and dark creatures. You must survive long enough to defeat the imperial commander and retake your lands.
 
-gwynedd is inspired by Welsh mythology and folklore and is (very) loosely inspired by the medieval kingdom and modern day county of Gwynedd in North-West Wales. 
+gwynedd is inspired by Welsh mythology and folklore and is (very) loosely inspired by the medieval kingdom and modern day county of Gwynedd in North-West Wales.
 
 The game is best played in RStudio, with your console and plots panes expanded to maximum height, with each occupying around 50% of your screen.
 

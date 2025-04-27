@@ -3,8 +3,7 @@
 
 # gwynedd
 
-<!-- badges: start -->
-<!-- badges: end -->
+![](man/figures/lifecycle-experimental.svg)
 
 Welcome to gwynedd, a fantasy role playing game based in R! Your land is
 under siege from the imperial army, whose invasion has awakened ancient
