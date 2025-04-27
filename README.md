@@ -4,52 +4,40 @@
 # gwynedd
 
 <!-- badges: start -->
+
+``` r
+usethis::use_lifecycle_badge("experimental")
+#> ✔ Setting active project to '/home/hefin/Documents/Projects/gwynedd'
+#> ✔ Adding Lifecycle: experimental badge to 'README.Rmd'
+#> • Re-knit 'README.Rmd' with `devtools::build_readme()`
+```
+
 <!-- badges: end -->
 
-The goal of gwynedd is to …
+Welcome to gwynedd, a fantasy role playing game based in R! Your land is
+under siege from the imperial army, whose invasion has awakened ancient
+and dark creatures. You must survive long enough to defeat the imperial
+commander and retake your lands.
+
+gwynedd is inspired by Welsh mythology and folklore and is (very)
+loosely inspired by the medieval kingdom and modern day county of
+Gwynedd in North-West Wales.
+
+The game is best played in RStudio, with your console and plots panes
+expanded to maximum height, with each occupying around 50% of your
+screen.
 
 ## Installation
 
 You can install the development version of gwynedd from
-[GitHub](https://github.com/) with:
+[GitHub](https://github.com/hrj21/gwynedd) with:
 
 ``` r
 # install.packages("devtools")
 devtools::install_github("hrj21/gwynedd")
 ```
 
-## Example
+## Feedback
 
-This is a basic example which shows you how to solve a common problem:
-
-``` r
-library(gwynedd)
-## basic example code
-```
-
-What is special about using `README.Rmd` instead of just `README.md`?
-You can include R chunks like so:
-
-``` r
-summary(cars)
-#>      speed           dist       
-#>  Min.   : 4.0   Min.   :  2.00  
-#>  1st Qu.:12.0   1st Qu.: 26.00  
-#>  Median :15.0   Median : 36.00  
-#>  Mean   :15.4   Mean   : 42.98  
-#>  3rd Qu.:19.0   3rd Qu.: 56.00  
-#>  Max.   :25.0   Max.   :120.00
-```
-
-You’ll still need to render `README.Rmd` regularly, to keep `README.md`
-up-to-date. `devtools::build_readme()` is handy for this. You could also
-use GitHub Actions to re-render `README.Rmd` every time you push. An
-example workflow can be found here:
-<https://github.com/r-lib/actions/tree/v1/examples>.
-
-You can also embed plots, for example:
-
-<img src="man/figures/README-pressure-1.png" width="100%" />
-
-In that case, don’t forget to commit and push the resulting figure
-files, so they display on GitHub and CRAN.
+This is a little fun project, but I would still value your feedback and
+suggestions! Either raise an issue or submit a pull request.
