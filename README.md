@@ -4,14 +4,6 @@
 # gwynedd
 
 <!-- badges: start -->
-
-``` r
-usethis::use_lifecycle_badge("experimental")
-#> ✔ Setting active project to '/home/hefin/Documents/Projects/gwynedd'
-#> ✔ Adding Lifecycle: experimental badge to 'README.Rmd'
-#> • Re-knit 'README.Rmd' with `devtools::build_readme()`
-```
-
 <!-- badges: end -->
 
 Welcome to gwynedd, a fantasy role playing game based in R! Your land is

@@ -21,7 +21,8 @@ Imports:
     patchwork,
     jpeg,
     ggpubr,
-    crayon
+    crayon,
+    lifecycle
 Remotes:
     coolbutuseless/ggsvg
 LazyData: true

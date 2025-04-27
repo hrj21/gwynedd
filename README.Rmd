@@ -16,10 +16,7 @@ knitr::opts_chunk$set(
 # gwynedd
 
 <!-- badges: start -->
-```{r badges}
-usethis::use_lifecycle_badge("experimental")
-```
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+`r lifecycle::badge('experimental')`
 <!-- badges: end -->
 
 Welcome to gwynedd, a fantasy role playing game based in R! Your land is under siege from the imperial army, whose invasion has awakened ancient and dark creatures. You must survive long enough to defeat the imperial commander and retake your lands.
