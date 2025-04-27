@@ -18,6 +18,8 @@ The game is best played in RStudio, with your console and plots panes
 expanded to maximum height, with each occupying around 50% of your
 screen.
 
+![](man/figures/layout_screenshot.png)
+
 ## Installation
 
 You can install the development version of gwynedd from
