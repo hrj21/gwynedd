@@ -173,6 +173,21 @@ instructions()
     Colour_vis = dplyr::case_when(Seen ~ Colour_base, TRUE ~ "transparent")
   )
   
+  game_state$world <- dplyr::left_join(
+    game_state$world,
+    data.frame(
+      Longitude = c(26, 20, 29, 30, 12, 4, 7, 7, 2, 15, 23, 19, 15, 2, 8, 7, 7, 11, 29, 22),
+      Latitude = c(22, 6, 11, 2, 4, 5, 13, 19, 28, 23, 26, 12, 2, 11, 10, 2, 29, 24, 29, 20),
+      Location = c("Burned hamlet", "Caernarfon City", "Grave of Gelert", "Ogofau caves",
+                   "Bridge to Yr Eryri", "The Wyddfa Mountain barrow", "N Bridge to camp",
+                   "Conwy Castle", "Chirk Castle", "Powis Castle", "S Bridge to camp",
+                   "Blacksmith", "Trader", "Ice location 1", "Ice location 2",
+                   "Ice location 3", "Building location 1", "Building location 2",
+                   "Starting farm", "Body of a soldier")
+    ),
+    by = c("Longitude", "Latitude")
+  )
+  
   # create player stats table
   game_state$player_stats <- tibble::tibble(
     Level      = 1,
@@ -244,11 +259,12 @@ instructions()
   
   # create quests tracker
   game_state$quests <- data.frame(
-    Name = c("Missing daughter"),
+    Name = c("Liberate Gwynedd", "Missing daughter"),
     Description = c(
+      "The Imperial commander and her army are in the North. I must defeat her and scatter her forces.",
       "A father in the Burned Hamlet begged you to find his daughter. She was last seen in the North-Western plains."
     ), 
-    Status = "Hidden",
+    Status = c("Active", "Hidden"),
     Substatus = 0
   )
   

@@ -1,3 +1,9 @@
+#' combat
+#'
+#' @description
+#' Runs the combat engine. Not meant to be called by the user
+#' 
+#' @noRd
 combat <- function() {
   # determine if attacked (based on luck)
   if(runif(1, 0, 1) <= 0.2 - (game_state$player_stats$Luck / 120)) {

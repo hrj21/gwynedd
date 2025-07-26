@@ -22,7 +22,8 @@ Imports:
     jpeg,
     ggpubr,
     crayon,
-    lifecycle
+    lifecycle,
+    knitr
 Remotes:
     coolbutuseless/ggsvg
 LazyData: true

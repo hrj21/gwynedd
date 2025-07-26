@@ -16,7 +16,7 @@ load_game <- function(filename) {
   
   if (is.null(temp)) return(invisible(NULL))  # Stop if reading failed
   
-  env_names <- c("enemy_lut", "inventory", "player_stats", "world", "combat_status")
+  env_names <- c("enemy_lut", "inventory", "player_stats", "world", "combat_status", "xp_table", "quests")
   
   has_valid_names <- tryCatch({
     !is.null(names(temp)) && all(sort(names(temp)) == sort(env_names))
@@ -32,4 +32,5 @@ load_game <- function(filename) {
   }
   
   rm(temp)
+  map()
 }

@@ -34,8 +34,14 @@ w <- function() {
         Colour_vis = dplyr::case_when(Seen ~ Colour_base, TRUE ~ "transparent")
       )
       
-      combat()
+      # initiate combat if not in POI location
+      if(is.na(dplyr::filter(game_state$world, Current_loc)$Location)) {
+        combat()
+      } else {
+        resolve_quests()
+      }
       
+      # exit cleanly if dead
       if(game_state$player_stats$Health < 1) {
         rm(game_state, pos = 1)
         return(invisible(NULL))

@@ -1,6 +1,6 @@
 # game_state$world$Colour_vis <- game_state$world$Colour_base
 # m <- map()[[2]]
-# d <- data.frame(
+# POI <- data.frame(
 #   Latitude = c(22, 6, 11, 2, 4, 5, 13, 19, 28, 23, 26, 12, 2, 11, 10, 2, 29, 24, 29, 20),
 #   Longitude = c(26, 20, 29, 30, 12, 4, 7, 7, 2, 15, 23, 19, 15, 2, 8, 7, 7, 11, 29, 22),
 #   Location = c("Burned hamlet", "Caernarfon City", "Grave of Gelert", "Ogofau caves",
@@ -11,4 +11,14 @@
 #                "Starting farm", "Body of a soldier")
 # )
 # 
-# m+ggplot2::geom_point(data=d, ggplot2::aes(Latitude, Longitude), inherit.aes = FALSE)
+# m+ggplot2::geom_point(data=POI, ggplot2::aes(Latitude, Longitude), inherit.aes = FALSE)
+# 
+# move_to <- function(lat, long) {
+#   game_state$world <- dplyr::mutate(
+#     game_state$world,
+#     Current_loc = dplyr::case_when(Latitude == lat & Longitude == long ~ TRUE, .default = FALSE),
+#     Seen = dplyr::case_when(Latitude == lat & Longitude == long ~ TRUE, .default = Seen),
+#     Colour_vis = dplyr::case_when(Latitude == lat & Longitude == long ~ Colour_base, .default = Colour_vis),
+#     )
+#   map()
+# }
