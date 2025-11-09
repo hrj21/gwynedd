@@ -23,7 +23,7 @@ Imports:
     ggpubr,
     crayon,
     lifecycle,
-    knitr
+    knitr,
     ggsvg
 Remotes:
     github::coolbutuseless/ggsvg
