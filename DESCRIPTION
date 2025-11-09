@@ -24,6 +24,7 @@ Imports:
     crayon,
     lifecycle,
     knitr
+    ggsvg
 Remotes:
     github::coolbutuseless/ggsvg
 LazyData: true
