@@ -27,7 +27,7 @@ map <- function() {
      0, game_state$player_stats$Luck
   ) |> 
     ggplot2::ggplot(ggplot2::aes(x, y)) +
-    ggplot2::geom_errorbarh(data = errorbar_data, ggplot2::aes(y = y), inherit.aes = FALSE, xmin = 1, xmax = 10, height = 0.2) +
+    ggplot2::geom_errorbarh(data = errorbar_data, ggplot2::aes(y = y), inherit.aes = FALSE, xmin = 1, xmax = 10, width = 0.2) +
     ggplot2::geom_text(data = errorbar_data, ggplot2::aes(label = label, y = y + 0.2), hjust = 0, family = "mono") +
     ggplot2::annotate(geom = "segment", x = 2, xend = 2, y = -0.05, yend = 0.05) +
     ggplot2::geom_segment(data = tick_data, ggplot2::aes(x = Var2, xend = Var2, y = y, yend = yend)) +
@@ -65,7 +65,7 @@ map <- function() {
   
   # map plot
   map_plot <- ggplot2::ggplot(game_state$world, ggplot2::aes(Latitude, Longitude, fill = Colour_vis)) +
-    ggplot2::geom_tile(col = "black", linewidth = 0.5) +
+    ggplot2::geom_tile(col = "black", linewidth = 0.5, width = 1, height = 1) +
     ggsvg::geom_point_svg(data = svg_dat, svg = svg_txt, size = 4, inherit.aes = FALSE, ggplot2::aes(Latitude, Longitude)) +
     ggplot2::scale_fill_identity() +
     ggplot2::scale_y_reverse() +
