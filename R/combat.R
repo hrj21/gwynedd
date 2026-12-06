@@ -21,9 +21,11 @@ Combat <- R6Class(
     # NULL while fighting, then one of "victory", "fled" or "died"
     outcome = NULL,
 
-    initialize = function(player, enemy, on_update = function() NULL) {
+    # `game` lets items such as the weldfawr act on the world during a fight.
+    initialize = function(player, enemy, on_update = function() NULL, game = NULL) {
       self$player <- player
       self$enemy  <- enemy
+      private$game <- game
       private$on_update <- on_update
     },
 
@@ -41,7 +43,7 @@ Combat <- R6Class(
         enemy_responds <- switch(
           as.character(action),
           "1" = private$player_attacks(),
-          "2" = use_item_menu(self$player),
+          "2" = use_item_menu(self$player, private$game),
           "3" = private$player_flees(),
           FALSE
         )
@@ -60,6 +62,7 @@ Combat <- R6Class(
 
   private = list(
     on_update = NULL,
+    game = NULL,
 
     player_attacks = function() {
       enemy <- self$enemy
@@ -67,7 +70,8 @@ Combat <- R6Class(
 
       landed <- chance(hit_chance(self$player$dexterity, enemy$agility, floor = 0.6))
       power <- if (landed) {
-        pick(self$player$strength + 0:5, c(0.29, 0.24, 0.19, 0.14, 0.09, 0.05))
+        pick(self$player$strength + 0:5, c(0.29, 0.24, 0.19, 0.14, 0.09, 0.05)) +
+          self$player$weapon_bonus()
       } else {
         0
       }
@@ -96,13 +100,13 @@ Combat <- R6Class(
       ui_say("\nThe ", enemy$name, " attacks you.")
 
       landed <- chance(hit_chance(enemy$dexterity, player$agility, floor = 0.5))
-      damage <- if (landed) max(0, enemy$strength - player$armour) else 0
+      damage <- if (landed) max(0, enemy$strength - player$total_armour()) else 0
       player$take_damage(damage)
 
       ui_say(
         "The ", enemy$name, "'s attack ", if (landed) "landed" else "missed", "!\n",
         "The ", enemy$name, " did ", damage, " damage.\nYou have ", player$health,
-        " health and ", player$armour, " armour."
+        " health and ", player$total_armour(), " armour."
       )
 
       if (!player$is_alive()) private$lose()

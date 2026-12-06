@@ -55,30 +55,31 @@ plot_trait_gauges <- function(player) {
 }
 
 plot_player_summary <- function(player) {
-  labels <- c("Level", "XP", "Health", "Armour", "Ambush", "Gold")
+  labels <- c("Level", "Experience", "Health", "Armour", "Ambush prob.", "Gold")
   values <- c(
-    player$level, player$experience, player$health, player$armour,
-    round(player$ambush_probability(), 3), player$gold
+    player$level, player$experience,
+    paste0(player$health, "/", player$max_health),
+    player$total_armour(), round(player$ambush_probability(), 3), player$gold
   )
   position <- seq_along(labels) - 1L
   summary <- data.frame(
-    x_label = (position %/% 3L) * 2.1,
-    y       = 2L - position %% 3L,
-    label   = labels,
-    value   = as.character(values)
+    x     = position %% 3L,
+    y     = 4L - (position %/% 3L) * 3L,
+    label = labels,
+    value = as.character(values)
   )
-  summary$x_value <- summary$x_label + 1.75
 
-  ggplot2::ggplot(summary, ggplot2::aes(y = .data$y)) +
+  # Each value sits directly beneath its title, in a 3 x 2 grid.
+  ggplot2::ggplot(summary, ggplot2::aes(x = .data$x)) +
     ggplot2::geom_text(
-      ggplot2::aes(x = .data$x_label, label = .data$label),
-      hjust = 0, family = "mono", size = 4.5
+      ggplot2::aes(y = .data$y, label = .data$label),
+      family = "mono", size = 3.5, colour = "grey30"
     ) +
     ggplot2::geom_text(
-      ggplot2::aes(x = .data$x_value, label = .data$value),
-      hjust = 1, family = "mono", size = 4.5
+      ggplot2::aes(y = .data$y - 1, label = .data$value),
+      family = "mono", size = 5, fontface = "bold"
     ) +
-    ggplot2::scale_x_continuous(limits = c(0, 3.9)) +
+    ggplot2::scale_x_continuous(expand = c(0.2, 0.2)) +
     ggplot2::scale_y_continuous(expand = c(0.1, 0.1)) +
     ggplot2::theme_void()
 }

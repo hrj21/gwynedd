@@ -1,7 +1,8 @@
 # Game content lives in inst/extdata so it can be edited without touching code:
 #   map.csv         30 x 30 grid of terrain types (no header)
 #   terrain.csv     type, group, colour
-#   pois.csv        row, col, name, symbol (ggplot2 shape 21-25 used on the map)
+#   pois.csv        row, col, name, symbol (ggplot2 shape 21-25 used on the map),
+#                   description (optional text shown on every visit)
 #   enemies.csv     enemy base stats
 #   encounters.csv  which enemies spawn on which terrain group, and how often
 #   ambient.csv     flavour text per terrain group

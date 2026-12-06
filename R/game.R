@@ -62,12 +62,18 @@ Game <- R6Class(
     },
 
     visit_poi = function(poi) {
+      description <- poi_description(poi)
+      if (!is.null(description)) ui_story(description)
       for (quest in self$quests) quest$on_enter(self, poi)
       invisible(NULL)
     },
 
     fight = function(enemy) {
-      combat <- Combat$new(self$player, enemy, on_update = function() ui_redraw_map(self))
+      combat <- Combat$new(
+        self$player, enemy,
+        on_update = function() ui_redraw_map(self),
+        game = self
+      )
       invisible(combat$run())
     },
 
@@ -87,6 +93,13 @@ Game <- R6Class(
     }
   )
 )
+
+# The scene-setting text for a point of interest, or NULL if it has none.
+poi_description <- function(poi) {
+  pois <- read_table("pois.csv")
+  text <- pois$description[pois$name == poi]
+  if (length(text) == 0L || is.na(text[[1L]]) || !nzchar(text[[1L]])) NULL else text[[1L]]
+}
 
 # Rebuild a Game from the output of Game$to_list().
 restore_game <- function(x) {

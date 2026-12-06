@@ -61,7 +61,7 @@ test_that("health and gold never go negative", {
 test_that("remove_item removes a single copy", {
   player <- Player$new()
   player$remove_item("Healing cawl")
-  expect_equal(sum(player$items == "Healing cawl"), 1L)
+  expect_equal(sum(player$items == "Healing cawl"), 2L)
   expect_error(player$remove_item("Dragon egg"), "No item")
 })
 
@@ -82,4 +82,8 @@ test_that("player state survives a to_list()/restore() round trip", {
 
 test_that("restore rejects incomplete data", {
   expect_error(Player$new()$restore(list(level = 1)), "missing player field")
+})
+
+test_that("every trait has a level-up description", {
+  expect_setequal(names(TRAIT_DESCRIPTIONS), TRAITS)
 })

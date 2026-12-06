@@ -44,7 +44,7 @@ test_that("the enemy takes its turn after the player uses an item", {
 
   # 5 + 5 healed -> 10, -1 from the enemy's attack, -1 for fleeing penniless
   expect_equal(player$health, 8)
-  expect_equal(sum(player$items == "Healing cawl"), 1L)
+  expect_equal(sum(player$items == "Healing cawl"), 2L)
 })
 
 test_that("cancelling the item menu does not cost a turn", {
@@ -54,7 +54,7 @@ test_that("cancelling the item menu does not cost a turn", {
 
   Combat$new(player, make_enemy())$run()
 
-  expect_equal(sum(player$items == "Healing cawl"), 2L)
+  expect_equal(sum(player$items == "Healing cawl"), 3L)
   # only the flee penalty was taken
   expect_equal(player$health, 9)
 })

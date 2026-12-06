@@ -1,21 +1,23 @@
-"row","col","name","symbol"
-26,22,"Burned hamlet",22
-20,6,"Caernarfon City",22
-29,11,"Grave of Gelert",25
-30,2,"Ogofau caves",25
-12,4,"Bridge to Yr Eryri",23
-4,5,"The Wyddfa Mountain barrow",25
-7,13,"N Bridge to camp",23
-7,19,"Conwy Castle",24
-2,28,"Chirk Castle",24
-15,23,"Powis Castle",24
-23,26,"S Bridge to camp",23
-19,12,"Blacksmith",22
-15,2,"Trader",22
-2,11,"Ice location 1",21
-8,10,"Ice location 2",21
-7,2,"Ice location 3",21
-7,29,"Building location 1",21
-11,24,"Building location 2",21
-29,29,"Starting farm",22
-22,20,"Body of a soldier",25
+"row","col","name","symbol","description"
+26,22,"Burned hamlet",22,""
+20,6,"Caernarfon City",22,"Caernarfon is a city bursting at its walls. Since the Empire marched, it has become the hub for refugees from every burned village and field in the north: families sleep in doorways and carts and in the lee of the castle wall, hollow-eyed children queue at the wells, and every street is loud with news, rumour and grief. The taverns are the only places that are never empty."
+29,11,"Grave of Gelert",25,""
+30,2,"Ogofau caves",25,""
+12,4,"Bridge to Yr Eryri",23,""
+4,5,"The Wyddfa Mountain barrow",25,""
+7,13,"N Bridge to camp",23,""
+7,19,"Conwy Castle",24,""
+2,28,"Chirk Castle",24,""
+15,23,"Powis Castle",24,""
+23,26,"S Bridge to camp",23,""
+19,12,"Blacksmith",22,""
+15,2,"Trader",22,""
+2,11,"Ice location 1",21,""
+8,10,"Ice location 2",21,""
+7,2,"Ice location 3",21,""
+7,29,"Building location 1",21,""
+11,24,"Building location 2",21,""
+29,29,"Starting farm",22,""
+22,20,"Body of a soldier",25,""
+29,6,"Copperopolis",22,""
+16,14,"Talbot Port",22,""

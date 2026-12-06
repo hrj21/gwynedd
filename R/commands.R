@@ -7,7 +7,7 @@ instructions <- function() {
     "\nUse ", ui_bold("n(), e(), s(), w()"), " to move North, East, South, and West.",
     "\nYou can move diagonally using ", ui_bold("ne(), se(), sw(), and nw()"), ".",
     "\n\nUse ", ui_bold("inventory()"), " to see your items, ",
-    ui_bold("use()"), " to use them and ", ui_bold("map()"), " to check your map.",
+    ui_bold("use_item()"), " to use them and ", ui_bold("map()"), " to check your map.",
     "\n\nUse ", ui_bold("quests()"), " to review your quests and ",
     ui_bold("level_up()"), " to improve your traits when you level up.",
     "\n\nUse ", ui_bold("save_game()"), " and ", ui_bold("load_game()"),
@@ -32,9 +32,9 @@ inventory <- function() {
 #'
 #' @return Invisibly, `NULL`.
 #' @export
-use <- function() {
+use_item <- function() {
   game <- get_game()
-  if (use_item_menu(game$player)) {
+  if (use_item_menu(game$player, game)) {
     ui_redraw_map(game)
   }
   invisible(NULL)
@@ -87,7 +87,7 @@ level_up <- function() {
 
   while (player$level_ups > 0L) {
     choice <- ui_menu(
-      TRAITS,
+      paste0(TRAITS, " (", TRAIT_DESCRIPTIONS[TRAITS], ")"),
       title = paste0(
         "You have ", player$level_ups, " level-up", if (player$level_ups > 1L) "s",
         " remaining. Choose a trait to improve:"

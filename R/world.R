@@ -59,6 +59,21 @@ World <- R6Class(
       invisible(self)
     },
 
+    # Mark tiles within `radius` of (row, col) as seen, using straight-line
+    # distance. Returns how many tiles were newly revealed.
+    reveal_disc = function(row, col, radius) {
+      reach <- floor(radius)
+      cells <- expand.grid(
+        row = seq(max(1L, row - reach), min(self$n_rows, row + reach)),
+        col = seq(max(1L, col - reach), min(self$n_cols, col + reach))
+      )
+      inside <- (cells$row - row)^2 + (cells$col - col)^2 <= radius^2
+      idx <- self$index(cells$row[inside], cells$col[inside])
+      newly <- sum(!self$tiles$seen[idx])
+      self$tiles$seen[idx] <- TRUE
+      invisible(newly)
+    },
+
     to_list = function() {
       list(pos = self$pos, seen = which(self$tiles$seen))
     },

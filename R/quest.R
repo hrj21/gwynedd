@@ -52,7 +52,9 @@ default_quests <- function() {
       "Liberate Gwynedd",
       "The Imperial commander and her army are in the North. I must defeat her and scatter her forces."
     ),
-    MissingDaughterQuest$new()
+    MissingDaughterQuest$new(),
+    BlacksmithQuest$new(),
+    HoundGraveQuest$new()
   )
   stats::setNames(quests, vapply(quests, function(q) q$name, character(1)))
 }

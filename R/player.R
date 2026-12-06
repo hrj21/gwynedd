@@ -1,6 +1,14 @@
 TRAITS    <- c("Dexterity", "Strength", "Agility", "Luck")
 TRAIT_MAX <- 10L
 
+# Short descriptions shown in the level-up menu.
+TRAIT_DESCRIPTIONS <- c(
+  Dexterity = "hit more often",
+  Strength  = "more damage and max health",
+  Agility   = "enemies hit you less",
+  Luck      = "more gold, fewer ambushes"
+)
+
 # Cumulative XP needed for each level.
 build_xp_table <- function(levels = 45L, base_xp = 50, growth_rate = 0.08) {
   increments <- round(base_xp * (1 + growth_rate)^(seq_len(levels - 1L) - 1L))
@@ -32,7 +40,7 @@ Player <- R6Class(
     luck       = 1L,
     level_ups  = 0L,
     gold       = 0,
-    items      = c("Rusty sword", "Healing cawl", "Healing cawl"),
+    items      = c("Rusty sword", rep("Healing cawl", 3L)),
 
     is_alive = function() {
       self$health >= 1
@@ -73,6 +81,18 @@ Player <- R6Class(
       if (is.na(i)) stop("No item called '", name, "' in inventory.", call. = FALSE)
       self$items <- self$items[-i]
       invisible(self)
+    },
+
+    # Extra attack strength from the best weapon carried.
+    weapon_bonus = function() {
+      bonuses <- vapply(self$items, function(i) get_item(i)$damage_bonus, numeric(1))
+      max(0, bonuses)
+    },
+
+    # Armour from the base value plus any armour carried.
+    total_armour = function() {
+      bonuses <- vapply(self$items, function(i) get_item(i)$armour_bonus, numeric(1))
+      self$armour + sum(bonuses)
     },
 
     # Chance of being ambushed when travelling over open ground.
