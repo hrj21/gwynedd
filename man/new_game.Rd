@@ -2,10 +2,13 @@
 % Please edit documentation in R/new_game.R
 \name{new_game}
 \alias{new_game}
-\title{new_game}
+\title{Start a new adventure}
 \usage{
 new_game()
 }
+\value{
+Invisibly, \code{NULL}.
+}
 \description{
-Start a new adventure.
+Start a new adventure
 }

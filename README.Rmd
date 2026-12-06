@@ -34,6 +34,12 @@ You can install the development version of gwynedd from [GitHub](https://github.
 devtools::install_github("hrj21/gwynedd")
 ```
 
+## Development
+
+The code is organised around a few R6 classes (`Game`, `World`, `Player`, `Enemy`, `Combat`, `Quest`). Game content (the map, enemies, encounter tables, points of interest and flavour text) lives in `inst/extdata/` as plain CSV/text files, so it can be edited without touching code. All console input and output goes through `R/ui.R`, which the tests replace. Run the tests with `devtools::test()`.
+
+Saves from the earlier `0.0.0.9000` release can still be opened with `load_game()`.
+
 ## Feedback
 
 This is a little fun project, but I would still value your feedback and suggestions! Either raise an issue or submit a pull request.

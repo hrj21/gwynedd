@@ -2,3 +2,6 @@
 ^data-raw$
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^LICENSE\.md$
+^\.Rhistory$
+^\.posit/assistant$

@@ -2,10 +2,13 @@
 % Please edit documentation in R/map.R
 \name{map}
 \alias{map}
-\title{map}
+\title{Show the map}
 \usage{
 map()
 }
+\value{
+Invisibly, \code{NULL}.
+}
 \description{
-Open the map of the realm of Gwynedd
+Draws the map of the realm of Gwynedd alongside your stats.
 }

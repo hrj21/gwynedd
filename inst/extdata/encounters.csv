@@ -1,0 +1,32 @@
+"group","enemy","weight"
+"Plain","Mari Lwyd",0.3
+"Plain","Gwyllgi",0.3
+"Plain","Gwrach",0.3
+"Plain","Draig",0.1
+"Grass","Mari Lwyd",0.1
+"Grass","Gwyllgi",0.2
+"Grass","Gwrach",0.2
+"Grass","Draig",0.1
+"Grass","Morgen",0.2
+"Grass","Blodyn Drwg",0.2
+"Forest","Gwyllgi",0.1
+"Forest","Gwrach",0.1
+"Forest","Morgen",0.1
+"Forest","Blodyn Drwg",0.1
+"Forest","Llamhigyn Y Dwr",0.4
+"Ice","Llew Eira",0.3
+"Ice","Cawr",0.3
+"Ice","Gwrach",0.2
+"Ice","Morgen",0.2
+"Mud","Soldier - Pike",0.2
+"Mud","Soldier - Club",0.2
+"Mud","Soldier - Shield",0.2
+"Mud","Afanc",0.2
+"Mud","Llamhigyn Y Dwr",0.2
+"Building","Soldier - Pike",0.2
+"Building","Soldier - Club",0.2
+"Building","Soldier - Shield",0.2
+"Building","Gwrach",0.3
+"Bridge","Soldier - Pike",0.3
+"Bridge","Soldier - Club",0.3
+"Bridge","Soldier - Shield",0.4

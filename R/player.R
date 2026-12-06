@@ -1,0 +1,123 @@
+TRAITS    <- c("Dexterity", "Strength", "Agility", "Luck")
+TRAIT_MAX <- 10L
+
+# Cumulative XP needed for each level.
+build_xp_table <- function(levels = 45L, base_xp = 50, growth_rate = 0.08) {
+  increments <- round(base_xp * (1 + growth_rate)^(seq_len(levels - 1L) - 1L))
+  data.frame(level = seq_len(levels), total_xp = c(0, cumsum(increments)))
+}
+
+XP_TABLE <- build_xp_table()
+
+level_for_xp <- function(xp) {
+  max(XP_TABLE$level[XP_TABLE$total_xp <= xp])
+}
+
+PLAYER_FIELDS <- c(
+  "level", "experience", "health", "max_health", "armour", "dexterity",
+  "strength", "agility", "luck", "level_ups", "gold", "items"
+)
+
+Player <- R6Class(
+  "Player",
+  public = list(
+    level      = 1L,
+    experience = 0,
+    health     = 10,
+    max_health = 10,
+    armour     = 0,
+    dexterity  = 1L,
+    strength   = 1L,
+    agility    = 1L,
+    luck       = 1L,
+    level_ups  = 0L,
+    gold       = 0,
+    items      = c("Rusty sword", "Healing cawl", "Healing cawl"),
+
+    is_alive = function() {
+      self$health >= 1
+    },
+
+    take_damage = function(amount) {
+      self$health <- max(self$health - amount, 0)
+      invisible(self$health)
+    },
+
+    # Heal up to max_health; returns how much was actually healed.
+    heal = function(amount) {
+      healed <- min(amount, self$max_health - self$health)
+      self$health <- self$health + healed
+      healed
+    },
+
+    add_gold = function(amount) {
+      self$gold <- self$gold + amount
+      invisible(self$gold)
+    },
+
+    # Lose up to `amount` gold; returns how much was actually lost.
+    lose_gold = function(amount) {
+      lost <- min(amount, self$gold)
+      self$gold <- self$gold - lost
+      lost
+    },
+
+    add_item = function(name) {
+      self$items <- c(self$items, name)
+      invisible(self)
+    },
+
+    # Remove one copy of an item.
+    remove_item = function(name) {
+      i <- match(name, self$items)
+      if (is.na(i)) stop("No item called '", name, "' in inventory.", call. = FALSE)
+      self$items <- self$items[-i]
+      invisible(self)
+    },
+
+    # Chance of being ambushed when travelling over open ground.
+    ambush_probability = function() {
+      0.2 - self$luck / 120
+    },
+
+    # Award XP; returns the number of levels gained.
+    gain_xp = function(xp) {
+      self$experience <- self$experience + xp
+      new_level <- level_for_xp(self$experience)
+      gained <- max(new_level - self$level, 0L)
+      if (gained > 0L) {
+        self$level <- new_level
+        self$level_ups <- self$level_ups + gained
+      }
+      gained
+    },
+
+    # Spend a level-up on a trait; FALSE if none available or trait is maxed.
+    improve = function(trait) {
+      trait <- match.arg(trait, TRAITS)
+      field <- tolower(trait)
+      if (self$level_ups < 1L || self[[field]] >= TRAIT_MAX) {
+        return(FALSE)
+      }
+      self[[field]] <- self[[field]] + 1L
+      if (trait == "Strength") {
+        self$max_health <- self$max_health + 1
+      }
+      self$level_ups <- self$level_ups - 1L
+      TRUE
+    },
+
+    to_list = function() {
+      stats::setNames(lapply(PLAYER_FIELDS, function(f) self[[f]]), PLAYER_FIELDS)
+    },
+
+    restore = function(x) {
+      missing <- setdiff(PLAYER_FIELDS, names(x))
+      if (length(missing) > 0L) {
+        stop("Save file is missing player field(s): ", paste(missing, collapse = ", "), call. = FALSE)
+      }
+      for (f in PLAYER_FIELDS) self[[f]] <- x[[f]]
+      invisible(self)
+    }
+  )
+)

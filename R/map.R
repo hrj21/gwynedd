@@ -1,88 +1,113 @@
-#' map
-#' @description Open the map of the realm of Gwynedd
-#' @export
+#' Show the map
 #'
+#' @description Draws the map of the realm of Gwynedd alongside your stats.
+#'
+#' @return Invisibly, `NULL`.
+#' @export
 map <- function() {
+  ui_redraw_map(get_game())
+}
 
-  # tick mark data for stats_plot_left
-  tick_data <- tibble::tibble(
-    expand.grid(0:3, 2:9),
-    y    = Var1 - 0.05,
-    yend = Var1 + 0.05
+# Build the combined map + stats plot: the map fills the top, with trait
+# gauges and a summary of the player's numbers in a strip underneath.
+render_map <- function(game) {
+  patchwork::wrap_plots(
+    A = plot_world(game$world),
+    B = plot_trait_gauges(game$player),
+    C = plot_player_summary(game$player),
+    design = "
+AAAAA
+AAAAA
+AAAAA
+AAAAA
+AAAAA
+AAAAA
+BBCCC
+BBCCC"
   )
-  
-  # error bar data for stats_plot_left
-  errorbar_data <- tibble::tibble(
-    x = 1,
-    y = 0:3, 
-    label = c("Luck", "Agility", "Strength", "Dexterity")
+}
+
+plot_trait_gauges <- function(player) {
+  gauges <- data.frame(
+    x     = c(player$dexterity, player$strength, player$agility, player$luck),
+    y     = 3:0,
+    label = c("Dexterity", "Strength", "Agility", "Luck")
   )
-  
-  # stats_plot_left
-  stats_plot_left <- tibble::tribble(
-    ~y, ~x,
-     3, game_state$player_stats$Dexterity,
-     2, game_state$player_stats$Strength,
-     1, game_state$player_stats$Agility,
-     0, game_state$player_stats$Luck
-  ) |> 
-    ggplot2::ggplot(ggplot2::aes(x, y)) +
-    ggplot2::geom_errorbarh(data = errorbar_data, ggplot2::aes(y = y), inherit.aes = FALSE, xmin = 1, xmax = 10, width = 0.2) +
-    ggplot2::geom_text(data = errorbar_data, ggplot2::aes(label = label, y = y + 0.2), hjust = 0, family = "mono") +
-    ggplot2::annotate(geom = "segment", x = 2, xend = 2, y = -0.05, yend = 0.05) +
-    ggplot2::geom_segment(data = tick_data, ggplot2::aes(x = Var2, xend = Var2, y = y, yend = yend)) +
+  ticks <- expand.grid(y = 0:3, x = 2:9)
+
+  ggplot2::ggplot(gauges, ggplot2::aes(.data$x, .data$y)) +
+    ggplot2::geom_errorbar(
+      ggplot2::aes(y = .data$y, xmin = 1, xmax = TRAIT_MAX),
+      orientation = "y", width = 0.2, inherit.aes = FALSE
+    ) +
+    ggplot2::geom_text(
+      ggplot2::aes(x = 1, y = .data$y + 0.3, label = .data$label),
+      hjust = 0, family = "mono", size = 3
+    ) +
+    ggplot2::geom_segment(
+      data = ticks,
+      ggplot2::aes(x = .data$x, xend = .data$x, y = .data$y - 0.1, yend = .data$y + 0.1)
+    ) +
     ggplot2::geom_point(shape = 21, size = 3, col = "white", fill = "black") +
-    ggplot2::coord_fixed(ratio = 12, clip = "off") +
-    ggplot2::scale_x_continuous(breaks = 1:10, labels = 1:10, expand = c(0.2, 0.2)) +
+    ggplot2::scale_x_continuous(breaks = 1:TRAIT_MAX, expand = c(0.05, 0.05)) +
+    ggplot2::scale_y_continuous(expand = c(0.1, 0.1)) +
     ggplot2::theme_void()
-  
-  # stats_plot_right
-  stats_plot_right <- tibble::tribble(
-    ~x, ~y, ~label, ~value,
-    1,   5, "Level",        game_state$player_stats$Level,
-    1,   4, "Experience",   game_state$player_stats$Experience,
-    1,   3, "Health",       game_state$player_stats$Health,
-    1,   2, "Armour",       game_state$player_stats$Armour,
-    1,   1, "Ambush prob.", round(0.2 - (game_state$player_stats$Luck / 120), 3),
-    1,   0, "Gold",         game_state$inventory$Gold
-  ) |> 
-    dplyr::mutate(
-      label = stringr::str_pad(label, width = 13, side = "right"),
-      value = as.character(value),
-      text = paste0(label, value)
-    ) |>
-    ggplot2::ggplot(ggplot2::aes(x, y, label = text)) +
-    ggplot2::geom_text(hjust = 0, family = "mono") +
-    ggplot2::scale_x_continuous(limits = c(1, 5)) +
-    ggplot2::scale_y_continuous(limits = c(-1, 5)) +
-    ggplot2::theme_void() +
-    ggplot2::coord_cartesian(clip = "off") 
+}
 
-  # get svg icon data for map_plot
-  svg_loc <- system.file("icons", "sword_white_bold.svg", package = "gwynedd")
-  svg_txt <- paste(readLines(svg_loc), collapse = "\n")
-  svg_dat <- dplyr::filter(game_state$world, Current_loc)
-  
-  # map plot
-  map_plot <- ggplot2::ggplot(game_state$world, ggplot2::aes(Latitude, Longitude, fill = Colour_vis)) +
-    ggplot2::geom_tile(col = "black", linewidth = 0.5, width = 1, height = 1) +
-    ggsvg::geom_point_svg(data = svg_dat, svg = svg_txt, size = 4, inherit.aes = FALSE, ggplot2::aes(Latitude, Longitude)) +
+plot_player_summary <- function(player) {
+  labels <- c("Level", "XP", "Health", "Armour", "Ambush", "Gold")
+  values <- c(
+    player$level, player$experience, player$health, player$armour,
+    round(player$ambush_probability(), 3), player$gold
+  )
+  position <- seq_along(labels) - 1L
+  summary <- data.frame(
+    x_label = (position %/% 3L) * 2.1,
+    y       = 2L - position %% 3L,
+    label   = labels,
+    value   = as.character(values)
+  )
+  summary$x_value <- summary$x_label + 1.75
+
+  ggplot2::ggplot(summary, ggplot2::aes(y = .data$y)) +
+    ggplot2::geom_text(
+      ggplot2::aes(x = .data$x_label, label = .data$label),
+      hjust = 0, family = "mono", size = 4.5
+    ) +
+    ggplot2::geom_text(
+      ggplot2::aes(x = .data$x_value, label = .data$value),
+      hjust = 1, family = "mono", size = 4.5
+    ) +
+    ggplot2::scale_x_continuous(limits = c(0, 3.9)) +
+    ggplot2::scale_y_continuous(expand = c(0.1, 0.1)) +
+    ggplot2::theme_void()
+}
+
+plot_world <- function(world) {
+  tiles <- world$tiles
+  tiles$fill <- ifelse(tiles$seen, tiles$colour, "transparent")
+
+  # Points of interest appear once their tile has been revealed, and stay.
+  pois <- tiles[tiles$seen & !is.na(tiles$poi), ]
+  player <- tiles[world$index(world$pos[[1L]], world$pos[[2L]]), ]
+
+  ggplot2::ggplot(tiles, ggplot2::aes(.data$col, .data$row)) +
+    ggplot2::geom_tile(
+      ggplot2::aes(fill = .data$fill),
+      col = "black", linewidth = 0.5, width = 1, height = 1
+    ) +
+    ggplot2::geom_point(
+      data = pois,
+      ggplot2::aes(shape = .data$symbol),
+      fill = "white", colour = "black", size = 2.5, stroke = 0.8
+    ) +
+    ggplot2::geom_point(
+      data = player,
+      shape = 21, fill = "black", colour = "white", size = 3.5, stroke = 1
+    ) +
     ggplot2::scale_fill_identity() +
+    ggplot2::scale_shape_identity() +
     ggplot2::scale_y_reverse() +
     ggplot2::coord_equal() +
-    ggplot2::theme_void() +
-    ggplot2::theme(panel.grid = ggplot2::element_blank())
-  
-  # define layout
-  layout <- "
-#BBBB##
-ABBBB##
-ABBBBCC
-ABBBB##
-#BBBB##
-"
-  
-  # build patchwork
-  patchwork::wrap_plots(stats_plot_left, map_plot, stats_plot_right) + 
-    patchwork::plot_layout(design = layout)
+    ggplot2::theme_void()
 }

@@ -6,10 +6,15 @@
 \alias{gwynedd-package}
 \title{gwynedd: A Fantasy Role Playing Game in R}
 \description{
-Gwynedd is a fantasy, text-based role playing game based in R. Players navigate the realm of Gwynedd [add more]
+A fantasy, text-based role playing game played from the R console. Players explore the realm of Gwynedd, a map of fog-shrouded terrain and points of interest. They fight creatures from Welsh folklore, complete quests, collect items and gold, and level up their character.
 }
 \author{
-\strong{Maintainer}: Hefin Rhys \email{hefin.i.rhys@gmail.com} (@HRJ21)
+\strong{Maintainer}: Hefin Rhys \email{hefin.i.rhys@gmail.com} (Twitter: @HRJ21)
+
+Authors:
+\itemize{
+  \item Hefin Rhys \email{hefin.i.rhys@gmail.com} (Twitter: @HRJ21)
+}
 
 }
 \keyword{internal}
