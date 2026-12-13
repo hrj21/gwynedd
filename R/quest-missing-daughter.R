@@ -66,7 +66,7 @@ MissingDaughterQuest <- R6Class(
     },
 
     on_enter = function(game, poi) {
-      if (poi == "Body of a soldier") private$find_body()
+      if (poi == "Body of a soldier") private$find_body(game)
       if (poi == "Burned hamlet") private$visit_hamlet(game)
       invisible(NULL)
     },
@@ -83,10 +83,12 @@ MissingDaughterQuest <- R6Class(
   ),
 
   private = list(
-    find_body = function() {
+    find_body = function(game) {
       if (self$locket_found) return(invisible(NULL))
       self$locket_found <- TRUE
+      game$player$add_item("Locket")
       ui_story(MISSING_DAUGHTER_TEXT$body_found)
+      ui_say("\n", ui_bold("Locket added to your pack"), ".")
     },
 
     visit_hamlet = function(game) {
@@ -115,6 +117,8 @@ MissingDaughterQuest <- R6Class(
     },
 
     complete = function(game) {
+      # Saves from before the locket was an item won't have it in the pack.
+      if ("Locket" %in% game$player$items) game$player$remove_item("Locket")
       ui_say("\n", quest_complete_notice(MISSING_DAUGHTER_REWARD))
       self$status <- "Complete"
       game$player$add_gold(MISSING_DAUGHTER_REWARD)

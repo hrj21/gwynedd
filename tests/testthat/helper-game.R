@@ -5,12 +5,14 @@ local_ui <- function(menu = integer(), env = parent.frame()) {
   log <- new.env()
   log$said    <- character()
   log$redraws <- 0L
+  log$menus   <- list()
   queue <- menu
 
   testthat::local_mocked_bindings(
     ui_say = function(...) log$said <- c(log$said, paste0(..., collapse = "")),
     ui_story = function(...) log$said <- c(log$said, c(...)),
     ui_menu = function(choices, title = NULL) {
+      log$menus <- c(log$menus, list(choices))
       if (length(queue) == 0L) stop("ui_menu() called more often than expected", call. = FALSE)
       answer <- queue[[1L]]
       queue <<- queue[-1L]
@@ -70,10 +72,11 @@ make_world <- function(types = matrix("Grass1", 3, 3), start = c(2L, 2L), pois =
   World$new(tiles, start = start)
 }
 
-make_enemy <- function(health = 1, strength = 1, armour = 0, agility = 1, dexterity = 1) {
+make_enemy <- function(health = 1, strength = 1, armour = 0, agility = 1, dexterity = 1,
+                       name = "Test Beast") {
   Enemy$new(
     list(
-      name = "Test Beast", health = health, armour = armour, dexterity = dexterity,
+      name = name, health = health, armour = armour, dexterity = dexterity,
       strength = strength, agility = agility, description = "A beast for testing."
     ),
     level = 1

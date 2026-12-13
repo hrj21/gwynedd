@@ -18,6 +18,18 @@ Quest <- R6Class(
       invisible(NULL)
     },
 
+    # Called before the player steps from `from` to `to` (both c(row, col)).
+    # Return FALSE to stop the move; the quest should say why. May have side
+    # effects, such as opening a gate.
+    before_move = function(game, from, to) {
+      TRUE
+    },
+
+    # Called after the player wins a fight against `enemy`.
+    on_victory = function(game, enemy) {
+      invisible(NULL)
+    },
+
     # Hidden quests are not shown in the quest log.
     is_visible = function() {
       self$status %in% c("Active", "Complete")
@@ -54,7 +66,14 @@ default_quests <- function() {
     ),
     MissingDaughterQuest$new(),
     BlacksmithQuest$new(),
-    HoundGraveQuest$new()
+    HoundGraveQuest$new(),
+    SouthGate$new(),
+    EryriGate$new(),
+    NorthGate$new(),
+    TraderShop$new(),
+    FarmRest$new(),
+    RygbiQuest$new()
   )
+  quests <- c(quests, errand_quests())
   stats::setNames(quests, vapply(quests, function(q) q$name, character(1)))
 }

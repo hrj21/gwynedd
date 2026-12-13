@@ -12,7 +12,7 @@ test_that("the missing daughter quest runs hamlet -> body -> hamlet", {
 
   game$visit_poi("Burned hamlet")
   expect_equal(quest$status, "Active")
-  expect_named(game$visible_quests(), c("Liberate Gwynedd", "Missing daughter"))
+  expect_true("Missing daughter" %in% names(game$visible_quests()))
 
   game$visit_poi("Burned hamlet")
   expect_equal(quest$status, "Active")
@@ -76,4 +76,49 @@ test_that("quest state survives a to_list()/restore() round trip", {
   copy$quests[["Missing daughter"]]$restore(game$quests[["Missing daughter"]]$to_list())
   expect_equal(copy$quests[["Missing daughter"]]$status, "Active")
   expect_true(copy$quests[["Missing daughter"]]$locket_found)
+})
+
+test_that("the locket is an item: added at the body, once, with a notice", {
+  log <- local_ui()
+  game <- new_quest_game()
+
+  game$visit_poi("Body of a soldier")
+  expect_true("Locket" %in% game$player$items)
+  expect_match(paste(log$said, collapse = "\n"), "Locket added to your pack")
+
+  game$visit_poi("Body of a soldier")
+  expect_equal(sum(game$player$items == "Locket"), 1L)
+})
+
+test_that("handing the locket to the father takes it out of the pack", {
+  local_ui()
+  game <- new_quest_game()
+  game$visit_poi("Burned hamlet")
+  game$visit_poi("Body of a soldier")
+  expect_true("Locket" %in% game$player$items)
+
+  game$visit_poi("Burned hamlet")
+
+  expect_equal(game$quests[["Missing daughter"]]$status, "Complete")
+  expect_false("Locket" %in% game$player$items)
+})
+
+test_that("a locket found first is also handed over in a single hamlet visit", {
+  local_ui()
+  game <- new_quest_game()
+  game$visit_poi("Body of a soldier")
+  game$visit_poi("Burned hamlet")
+  expect_false("Locket" %in% game$player$items)
+  expect_equal(game$player$gold, MISSING_DAUGHTER_REWARD)
+})
+
+test_that("saves from before the locket was an item still complete the quest", {
+  local_ui()
+  game <- new_quest_game()
+  game$quests[["Missing daughter"]]$restore(list(status = "Active", locket_found = TRUE))
+  expect_false("Locket" %in% game$player$items)
+
+  game$visit_poi("Burned hamlet")
+
+  expect_equal(game$quests[["Missing daughter"]]$status, "Complete")
 })

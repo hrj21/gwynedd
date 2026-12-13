@@ -26,15 +26,14 @@ HOUND_TEXT <- list(
   story = c(
     paste(
       "'Before the war I had a hound. A great grey deerhound, the finest I ever hunted",
-      "with. I named him Gelert, after Llywelyn's hound. You know the tale: the prince",
-      "comes home to find the cradle overturned and blood on the dog's muzzle, and strikes",
-      "the hound down, and only then hears his son crying beneath the cradle, beside the",
-      "dead wolf. A foolish name to give a dog. I thought it a fine joke.'"
+      "with. I named him Gelert. One day, I left Gelert with my son while I went out",
+      "on a hunt. I came home to find the cradle overturned and blood on the dog's muzzle,",
+      "and so I struck the hound down. Only then did I hear my son crying beneath the cradle,",
+      "beside a dead wolf Gelert had slain in his role as protector.'"
     ),
     paste(
-      "'He died that winter, while I was away at court. I was not there. I buried him by",
-      "the old Grave of Gelert, so that the two Gelerts might lie together. And now the",
-      "roads are full of soldiers and gwyllgi, and I cannot go, and every night I drink so",
+      "'I buried him and gave him a grave befitting any noble. And now the",
+      "roads are full of draig and gwyllgi, and I cannot go, and every night I drink so",
       "that I need not remember that I have not.'"
     )
   ),
@@ -48,9 +47,8 @@ HOUND_TEXT <- list(
   ),
   grave = c(
     paste(
-      "Beneath a rowan at the foot of the old cairn you find a smaller mound of turned",
-      "earth and stone, the grass on it long and flattened by the wind. A slate lies",
-      "at its head, scratched with a single word: Gelert."
+      "Beneath a sycamore, encircled by a grand iron fence, a slate lies",
+      "scratched with the word: Gelert."
     ),
     "You kneel and lay the bone on the stones. 'Rest well, old friend.'"
   ),

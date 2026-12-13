@@ -78,3 +78,17 @@ test_that("level_up() does nothing without level-ups", {
   level_up()
   expect_match(log$said, "not leveled up")
 })
+
+test_that("only healing items report health and armour afterwards", {
+  log <- local_ui(menu = 1L)
+  player <- Player$new()
+  player$health <- 5
+  use_item_menu(player)
+  expect_match(paste(log$said, collapse = "\n"), "You now have")
+
+  log <- local_ui(menu = 1L)
+  game <- Game$new(world = make_world(matrix("Grass1", 9, 9), start = c(5L, 5L)))
+  game$player$items <- "Weldfawr"
+  use_item_menu(game$player, game)
+  expect_false(grepl("You now have", paste(log$said, collapse = "\n")))
+})

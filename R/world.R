@@ -24,6 +24,11 @@ World <- R6Class(
       row >= 1L && row <= self$n_rows && col >= 1L && col <= self$n_cols
     },
 
+    # Vectorised in_bounds().
+    in_bounds_vec = function(row, col) {
+      row >= 1L & row <= self$n_rows & col >= 1L & col <= self$n_cols
+    },
+
     # The tile at (row, col), defaulting to the player's tile.
     tile = function(row = self$pos[[1L]], col = self$pos[[2L]]) {
       as.list(self$tiles[self$index(row, col), , drop = FALSE])

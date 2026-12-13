@@ -35,7 +35,12 @@ Game <- R6Class(
         return(invisible(FALSE))
       }
 
+      if (!self$may_enter(world$pos, target)) {
+        return(invisible(FALSE))
+      }
+
       world$move_to(target[[1L]], target[[2L]])
+      self$player$on_step()
       self$encounter()
 
       if (!self$player$is_alive()) {
@@ -44,6 +49,14 @@ Game <- R6Class(
       }
       ui_redraw_map(self)
       invisible(TRUE)
+    },
+
+    # Do any quests (such as locked gates) forbid this step?
+    may_enter = function(from, to) {
+      for (quest in self$quests) {
+        if (!isTRUE(quest$before_move(self, from, to))) return(FALSE)
+      }
+      TRUE
     },
 
     # Resolve whatever happens on the player's current tile: a point of
@@ -74,7 +87,11 @@ Game <- R6Class(
         on_update = function() ui_redraw_map(self),
         game = self
       )
-      invisible(combat$run())
+      outcome <- combat$run()
+      if (identical(outcome, "victory")) {
+        for (quest in self$quests) quest$on_victory(self, enemy)
+      }
+      invisible(outcome)
     },
 
     visible_quests = function() {

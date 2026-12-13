@@ -23,8 +23,12 @@ level_for_xp <- function(xp) {
 
 PLAYER_FIELDS <- c(
   "level", "experience", "health", "max_health", "armour", "dexterity",
-  "strength", "agility", "luck", "level_ups", "gold", "items"
+  "strength", "agility", "luck", "level_ups", "gold", "items",
+  "worn", "ring_steps"
 )
+
+# Fields added after the first release: older saves lack them.
+PLAYER_DEFAULTS <- list(worn = character(), ring_steps = 0L)
 
 Player <- R6Class(
   "Player",
@@ -41,6 +45,8 @@ Player <- R6Class(
     level_ups  = 0L,
     gold       = 0,
     items      = c("Rusty sword", rep("Healing cawl", 3L)),
+    worn       = character(),
+    ring_steps = 0L,
 
     is_alive = function() {
       self$health >= 1
@@ -75,12 +81,41 @@ Player <- R6Class(
       invisible(self)
     },
 
-    # Remove one copy of an item.
+    # Remove one copy of an item. A worn item that is no longer carried is
+    # taken off.
     remove_item = function(name) {
       i <- match(name, self$items)
       if (is.na(i)) stop("No item called '", name, "' in inventory.", call. = FALSE)
       self$items <- self$items[-i]
+      if (!name %in% self$items) self$unwear(name)
       invisible(self)
+    },
+
+    is_wearing = function(name) {
+      name %in% self$worn
+    },
+
+    # Put on an item that is in the pack.
+    wear = function(name) {
+      if (!name %in% self$items) stop("You are not carrying '", name, "'.", call. = FALSE)
+      self$worn <- union(self$worn, name)
+      self$ring_steps <- 0L
+      invisible(self)
+    },
+
+    unwear = function(name) {
+      self$worn <- setdiff(self$worn, name)
+      self$ring_steps <- 0L
+      invisible(self)
+    },
+
+    # Called after every step the player takes. The Ring of Iechyd da heals
+    # RING_HEAL health every RING_STEPS steps while worn. Returns the health
+    # restored.
+    on_step = function() {
+      if (!self$is_wearing(RING_NAME)) return(0)
+      self$ring_steps <- self$ring_steps + 1L
+      if (self$ring_steps %% RING_STEPS == 0L) self$heal(RING_HEAL) else 0
     },
 
     # Extra attack strength from the best weapon carried.
@@ -132,11 +167,13 @@ Player <- R6Class(
     },
 
     restore = function(x) {
-      missing <- setdiff(PLAYER_FIELDS, names(x))
+      missing <- setdiff(PLAYER_FIELDS, c(names(x), names(PLAYER_DEFAULTS)))
       if (length(missing) > 0L) {
         stop("Save file is missing player field(s): ", paste(missing, collapse = ", "), call. = FALSE)
       }
-      for (f in PLAYER_FIELDS) self[[f]] <- x[[f]]
+      for (f in PLAYER_FIELDS) {
+        self[[f]] <- if (f %in% names(x)) x[[f]] else PLAYER_DEFAULTS[[f]]
+      }
       invisible(self)
     }
   )

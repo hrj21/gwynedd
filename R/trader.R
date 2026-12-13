@@ -1,0 +1,190 @@
+CAWL_PRICE        <- 3
+WELDFAWR_PRICE    <- 8
+WELDFAWR_STOCK    <- 3L
+STEEL_SWORD_FULL_PRICE <- 100  # her usual price
+STEEL_SWORD_PRICE      <- 75   # with the bronze sword handed in
+
+TRADER_TEXT <- list(
+  first = c(
+    paste(
+      "A patched canvas awning stretches over a handcart heaped with sacks, stoppered",
+      "bottles and wrapped bundles. Behind it a shawled woman with a grey plait over",
+      "one shoulder looks up from counting coins, and her face breaks into a wide smile."
+    ),
+    paste(
+      "'Ah shwmae!' she says. 'Well, well. The Aeriaid, in the flesh, and looking like a",
+      "wet week. Sit, sit. Everyone else has fled or died, so I'm all that's left of the",
+      "market. Cawl for the road, a drop of weldfawr if you've the stomach for visions.",
+      "No haggling.'"
+    )
+  ),
+  again = list(
+    paste(
+      "'Ah shwmae again!' says the trader, brushing flour from her hands. 'Back for more?",
+      "Good. Business is slow when the world is ending.'"
+    ),
+    paste(
+      "'Ah shwmae, commander,' says the trader. 'Still alive. I'll mark it down in my",
+      "ledger. What'll it be?'"
+    ),
+    paste(
+      "'Ah shwmae!' calls the trader from behind her cart. 'Mind the bottles. Take your",
+      "time, I'm not going anywhere.'"
+    )
+  ),
+  farewell = list(
+    "'Hwyl fawr,' says the trader. 'Come back in one piece. I hate losing a customer.'",
+    "'Go well,' says the trader, and goes back to counting her coins."
+  ),
+  steel_hint = paste(
+    "'I've a steel sword under the counter, from before the Empire came,' the trader says,",
+    "eyeing your belt. 'But I won't sell it to someone swinging rusty iron. It'd be a waste",
+    "of good steel. Get the blacksmith to forge you a bronze blade first, and prove you can",
+    "carry a proper sword. Then we'll talk.'"
+  ),
+  steel_unlocked = paste(
+    "The trader's eyes drop to the bronze sword at your hip. 'Now that's a blade. You've",
+    "earned a look at what's under the counter.' She lifts a cloth to show a gleaming steel",
+    "sword. 'A hundred gold, normally. But I'll tell you what. Hand me that bronze sword",
+    "and 75 gold, and she's yours. I can melt the bronze down for the next customer.'"
+  ),
+  steel_deal = paste(
+    "'Remember,' says the trader, tapping the cloth over the steel sword, 'normally a",
+    "hundred gold. But for you, 75 gold and that bronze sword of yours.'"
+  ),
+  nothing_bought = "'Just looking? Look all you like. Looking is free.'",
+  broke = "'Ah, no,' says the trader, shaking her head. 'You can't afford it.'"
+)
+
+# The trader's cart in market: unlimited healing cawl, a few weldfawr, and one
+# steel sword, which she will only sell to someone already carrying the
+# blacksmith's bronze sword, and which she takes in part exchange. Stock sold is remembered across saves.
+TraderShop <- R6Class(
+  "TraderShop",
+  inherit = Quest,
+  public = list(
+    weldfawr_sold = 0L,
+    steel_sold    = FALSE,
+    steel_unlocked = FALSE,
+    met           = FALSE,
+
+    initialize = function() {
+      super$initialize("The trader", "A trader sells supplies in Caernarfon.", status = "Hidden")
+    },
+
+    # A shop, not a quest the player needs to track.
+    is_visible = function() FALSE,
+
+    on_enter = function(game, poi) {
+      if (poi == "Trader") private$serve(game)
+      invisible(NULL)
+    },
+
+    # Is the player allowed to buy the steel sword? They must first have shown
+    # they can handle a proper blade by getting the bronze one.
+    steel_available_to = function(player) {
+      !self$steel_sold && "Bronze sword" %in% player$items
+    },
+
+    # What is on offer now to `player`: a list of list(item, price, label).
+    offers = function(player) {
+      offers <- list(
+        list(item = "Healing cawl", price = CAWL_PRICE,
+             label = paste0("Healing cawl (", CAWL_PRICE, " gold)"))
+      )
+      left <- WELDFAWR_STOCK - self$weldfawr_sold
+      if (left > 0L) {
+        offers[[length(offers) + 1L]] <- list(
+          item = "Weldfawr", price = WELDFAWR_PRICE,
+          label = paste0("Weldfawr (", WELDFAWR_PRICE, " gold, ", left, " left)")
+        )
+      }
+      if (self$steel_available_to(player)) {
+        offers[[length(offers) + 1L]] <- list(
+          item = "Steel sword", price = STEEL_SWORD_PRICE, trade_in = "Bronze sword",
+          label = paste0(
+            "Steel sword (", STEEL_SWORD_PRICE, " gold + your bronze sword, +",
+            STEEL_SWORD_BONUS, " damage)"
+          )
+        )
+      }
+      offers
+    },
+
+    to_list = function() {
+      list(
+        status        = self$status,
+        weldfawr_sold = self$weldfawr_sold,
+        steel_sold    = self$steel_sold,
+        steel_unlocked = self$steel_unlocked,
+        met           = self$met
+      )
+    },
+
+    restore = function(x) {
+      super$restore(x)
+      self$weldfawr_sold <- if (is.null(x$weldfawr_sold)) 0L else as.integer(x$weldfawr_sold)
+      self$steel_sold    <- isTRUE(x$steel_sold)
+      self$steel_unlocked <- isTRUE(x$steel_unlocked)
+      self$met           <- isTRUE(x$met)
+      invisible(self)
+    }
+  ),
+
+  private = list(
+    serve = function(game) {
+      if (!self$met) {
+        self$met <- TRUE
+        ui_story(TRADER_TEXT$first)
+      } else {
+        ui_story(pick(TRADER_TEXT$again))
+      }
+
+      if (!self$steel_sold && !self$steel_available_to(game$player)) {
+        ui_story(TRADER_TEXT$steel_hint)
+      } else if (self$steel_available_to(game$player) && !self$steel_unlocked) {
+        self$steel_unlocked <- TRUE
+        ui_story(TRADER_TEXT$steel_unlocked)
+      } else if (self$steel_available_to(game$player)) {
+        ui_story(TRADER_TEXT$steel_deal)
+      }
+
+      bought <- FALSE
+      repeat {
+        offers <- self$offers(game$player)
+        choice <- ui_menu(
+          vapply(offers, function(o) o$label, character(1)),
+          title = paste0("What will you buy? You have ", game$player$gold, " gold (0 to leave):")
+        )
+        if (choice == 0L) break
+        if (private$sell(game, offers[[choice]])) bought <- TRUE
+      }
+
+      ui_story(if (bought) pick(TRADER_TEXT$farewell) else TRADER_TEXT$nothing_bought)
+      if (bought) ui_redraw_map(game)
+      invisible(NULL)
+    },
+
+    # Returns TRUE if the sale went through.
+    sell = function(game, offer) {
+      player <- game$player
+      if (player$gold < offer$price) {
+        ui_story(TRADER_TEXT$broke)
+        return(FALSE)
+      }
+
+      player$lose_gold(offer$price)
+      if (!is.null(offer$trade_in)) player$remove_item(offer$trade_in)
+      player$add_item(offer$item)
+      if (offer$item == "Weldfawr") self$weldfawr_sold <- self$weldfawr_sold + 1L
+      if (offer$item == "Steel sword") self$steel_sold <- TRUE
+
+      ui_say(
+        "You buy a ", tolower(offer$item), " for ", offer$price, " gold",
+        if (!is.null(offer$trade_in)) paste0(" and your ", tolower(offer$trade_in)),
+        ". You have ", player$gold, " gold left."
+      )
+      TRUE
+    }
+  )
+)

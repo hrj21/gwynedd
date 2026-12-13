@@ -24,7 +24,7 @@ instructions <- function() {
 inventory <- function() {
   player <- get_game()$player
   ui_say("Gold: ", player$gold)
-  ui_say("Items:\n", paste0("  ", count_labels(player$items), collapse = "\n"))
+  ui_say("Items:\n", paste0("  ", item_labels(player), collapse = "\n"))
   invisible(NULL)
 }
 
