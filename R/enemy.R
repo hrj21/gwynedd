@@ -64,3 +64,45 @@ ambient_message <- function(group) {
   text <- pick(texts)
   if (nzchar(text)) text else NULL
 }
+
+# ---- special enemies --------------------------------------------------------
+
+CHAMPION_STAT_CAP <- 8
+COMMANDER_STAT    <- 10
+COMMANDER_LEVEL   <- 10L
+
+# A champion is an ordinary enemy of the player's level with its attributes
+# doubled, up to CHAMPION_STAT_CAP. It is never weaker than an ordinary enemy of
+# that level, which can happen at high levels if the cap is applied naively.
+champion_enemy <- function(name, level, description = NULL) {
+  enemies  <- read_table("enemies.csv")
+  template <- as.list(enemies[enemies$name == name, ])
+  enemy <- Enemy$new(template, level = level)
+
+  for (stat in c("health", "armour", "dexterity", "strength", "agility")) {
+    expected <- enemy[[stat]]
+    enemy[[stat]] <- max(expected, min(CHAMPION_STAT_CAP, 2 * expected))
+  }
+  if (!is.null(description)) enemy$description <- description
+  enemy
+}
+
+# The Imperial commander: every stat is 10. A new object is made for every
+# fight, so after fleeing she is always back at full strength.
+commander_enemy <- function() {
+  Enemy$new(
+    list(
+      name        = "Imperial commander",
+      health      = COMMANDER_STAT,
+      armour      = COMMANDER_STAT,
+      dexterity   = COMMANDER_STAT,
+      strength    = COMMANDER_STAT,
+      agility     = COMMANDER_STAT,
+      description = paste(
+        "Tall and scarred, in black plate, the commander of the Imperial army carries a",
+        "great war hammer, the same hammer that felled you in the battle."
+      )
+    ),
+    level = COMMANDER_LEVEL
+  )
+}

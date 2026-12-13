@@ -54,7 +54,7 @@ test_that("the body can only be found once", {
 test_that("unrelated points of interest do nothing", {
   log <- local_ui()
   game <- new_quest_game()
-  game$visit_poi("Conwy Castle")
+  game$visit_poi("Nowhere in particular")
   expect_equal(log$said, character())
 })
 

@@ -72,7 +72,8 @@ default_quests <- function() {
     NorthGate$new(),
     TraderShop$new(),
     FarmRest$new(),
-    RygbiQuest$new()
+    RygbiQuest$new(),
+    ConwySiege$new()
   )
   quests <- c(quests, errand_quests())
   stats::setNames(quests, vapply(quests, function(q) q$name, character(1)))

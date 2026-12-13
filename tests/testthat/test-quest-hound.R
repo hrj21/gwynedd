@@ -77,7 +77,7 @@ test_that("Caernarfon is described as a refuge on every visit", {
 })
 
 test_that("only points of interest with a description are described", {
-  expect_null(poi_description("Conwy Castle"))
+  expect_null(poi_description("Blacksmith"))
   expect_null(poi_description("No such place"))
   expect_match(poi_description("Caernarfon City"), "refugees")
 })
