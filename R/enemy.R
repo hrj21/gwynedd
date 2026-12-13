@@ -1,8 +1,9 @@
 ENEMY_STAT_MAX <- 10L
+ENEMY_GROWTH_LIMITER <- 4
 
 # Scale a base stat by enemy level: +1 per two levels above 1, within bounds.
 scale_stat <- function(base, level, lower = 1L) {
-  min(max(floor(base + (level - 1) / 2), lower), ENEMY_STAT_MAX)
+  min(max(floor(base + (level - 1) / ENEMY_GROWTH_LIMITER), lower), ENEMY_STAT_MAX)
 }
 
 Enemy <- R6Class(

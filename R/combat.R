@@ -31,7 +31,7 @@ Combat <- R6Class(
 
     run = function() {
       ui_say(
-        ui_rule(), "\n\n You are being attacked by a level ", self$enemy$level, " ",
+        ui_rule(), "\n\nYou are being attacked by a level ", self$enemy$level, " ",
         self$enemy$name, "! \n \n", self$enemy$description, "\nThe ", self$enemy$name,
         " has ", self$enemy$health, " health and ", self$enemy$armour, " armour. \n"
       )

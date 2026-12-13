@@ -13,7 +13,7 @@ RYGBI_DESCRIPTIONS <- c(
 RYGBI_TEXT <- list(
   meet = c(
     paste(
-      "As you pick your way through the ruins, a barrel-chested man in a scorched jersey",
+      "\nAs you pick your way through the ruins, a barrel-chested man in a scorched jersey",
       "hurries over, wiping soot from his hands. His nose has clearly been broken more than",
       "once, and his voice could fill a chapel."
     ),
@@ -173,7 +173,7 @@ RygbiQuest <- R6Class(
 
       ui_say(
         "\n", ui_bold("Quest complete"), ". You have gained the ", ui_bold(RING_NAME),
-        ", and put it on. It restores 1 health for every 2 squares you travel. Use ",
+        ", and put it on. It restores\n1 health for every 2 squares you travel.\nUse ",
         ui_bold("use_item()"), " to take it off or put it on again."
       )
     }
