@@ -5,7 +5,7 @@ TRAIT_MAX <- 10L
 TRAIT_DESCRIPTIONS <- c(
   Dexterity = "hit more often",
   Strength  = "more damage and max health",
-  Agility   = "enemies hit you less",
+  Agility   = "dodge more often, higher flee chance",
   Luck      = "more gold, fewer ambushes"
 )
 
@@ -24,11 +24,14 @@ level_for_xp <- function(xp) {
 PLAYER_FIELDS <- c(
   "level", "experience", "health", "max_health", "armour", "dexterity",
   "strength", "agility", "luck", "level_ups", "gold", "items",
-  "worn", "ring_steps"
+  "worn", "ring_steps", "kills", "escapes", "steps", "gold_spent"
 )
 
 # Fields added after the first release: older saves lack them.
-PLAYER_DEFAULTS <- list(worn = character(), ring_steps = 0L)
+PLAYER_DEFAULTS <- list(
+  worn = character(), ring_steps = 0L,
+  kills = 0L, escapes = 0L, steps = 0L, gold_spent = 0
+)
 
 Player <- R6Class(
   "Player",
@@ -44,9 +47,14 @@ Player <- R6Class(
     luck       = 1L,
     level_ups  = 0L,
     gold       = 0,
-    items      = c("Rusty sword", rep("Healing cawl", 3L)),
+    items      = c("Rusty sword", rep("Healing cawl", 5L), rep("Hiraeth bomb", 2L)),
     worn       = character(),
     ring_steps = 0L,
+    # Lifetime counters, used by achievements.
+    kills      = 0L,
+    escapes    = 0L,
+    steps      = 0L,
+    gold_spent = 0,
 
     is_alive = function() {
       self$health >= 1
@@ -62,6 +70,13 @@ Player <- R6Class(
       healed <- min(amount, self$max_health - self$health)
       self$health <- self$health + healed
       healed
+    },
+
+    # Gold spent on purchases and bribes (as opposed to lost while fleeing).
+    spend_gold = function(amount) {
+      spent <- self$lose_gold(amount)
+      self$gold_spent <- self$gold_spent + spent
+      invisible(spent)
     },
 
     add_gold = function(amount) {
@@ -95,12 +110,25 @@ Player <- R6Class(
       name %in% self$worn
     },
 
-    # Put on an item that is in the pack.
+    # Worn items in the same slot as `slot` (for example the ring being worn).
+    worn_in_slot = function(slot) {
+      Filter(function(w) identical(get_item(w)$slot, slot), self$worn)
+    },
+
+    # Put on an item that is in the pack. Anything already worn in the same
+    # slot is taken off, so only one ring can be worn at once. Returns the
+    # names of any items taken off.
     wear = function(name) {
       if (!name %in% self$items) stop("You are not carrying '", name, "'.", call. = FALSE)
+      slot <- get_item(name)$slot
+      removed <- character()
+      if (!is.null(slot)) {
+        removed <- setdiff(unlist(self$worn_in_slot(slot)), name)
+        self$worn <- setdiff(self$worn, removed)
+      }
       self$worn <- union(self$worn, name)
       self$ring_steps <- 0L
-      invisible(self)
+      invisible(removed)
     },
 
     unwear = function(name) {
@@ -109,10 +137,12 @@ Player <- R6Class(
       invisible(self)
     },
 
-    # Called after every step the player takes. The Ring of Iechyd da heals
-    # RING_HEAL health every RING_STEPS steps while worn. Returns the health
-    # restored.
+    # Called after every step the player takes. The Ring of the Crachach pays
+    # CRACHACH_GOLD gold a step, and the Ring of Iechyd da heals RING_HEAL
+    # health every RING_STEPS steps, while worn. Returns the health restored.
     on_step = function() {
+      self$steps <- self$steps + 1L
+      if (self$is_wearing(CRACHACH_RING_NAME)) self$add_gold(CRACHACH_GOLD)
       if (!self$is_wearing(RING_NAME)) return(0)
       self$ring_steps <- self$ring_steps + 1L
       if (self$ring_steps %% RING_STEPS == 0L) self$heal(RING_HEAL) else 0

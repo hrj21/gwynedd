@@ -9,7 +9,7 @@ set_game <- function(game) {
 
 # Fetch the game in progress. Player-facing commands call this so they fail
 # with a helpful message rather than "object 'game_state' not found".
-get_game <- function() {
+get_game <- function(allow_over = FALSE) {
   game <- .state$game
   if (is.null(game)) {
     stop(
@@ -17,7 +17,7 @@ get_game <- function() {
       call. = FALSE
     )
   }
-  if (game$over) {
+  if (game$over && !allow_over) {
     stop(
       "Your adventure has ended. Use new_game() or load_game() to continue.",
       call. = FALSE

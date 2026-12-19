@@ -1,8 +1,10 @@
-CAWL_PRICE        <- 3
-WELDFAWR_PRICE    <- 8
+CAWL_PRICE        <- 15
+WELDFAWR_PRICE    <- 30
 WELDFAWR_STOCK    <- 3L
-STEEL_SWORD_FULL_PRICE <- 100  # her usual price
-STEEL_SWORD_PRICE      <- 75   # with the bronze sword handed in
+BOMB_PRICE        <- 45
+BOMB_STOCK        <- 10L
+STEEL_SWORD_FULL_PRICE <- 500  # her usual price
+STEEL_SWORD_PRICE      <- 300   # with the bronze sword handed in
 
 TRADER_TEXT <- list(
   first = c(
@@ -45,12 +47,12 @@ TRADER_TEXT <- list(
   steel_unlocked = paste(
     "The trader's eyes drop to the bronze sword at your hip. 'Now that's a blade. You've",
     "earned a look at what's under the counter.' She lifts a cloth to show a gleaming steel",
-    "sword. 'A hundred gold, normally. But I'll tell you what. Hand me that bronze sword",
-    "and 75 gold, and she's yours. I can melt the bronze down for the next customer.'"
+    "sword.'", STEEL_SWORD_FULL_PRICE, " gold, normally. But I'll tell you what. Hand me that bronze sword",
+    "and ", STEEL_SWORD_PRICE, " gold, and she's yours. I can melt the bronze down for the next customer.'"
   ),
   steel_deal = paste(
-    "'Remember,' says the trader, tapping the cloth over the steel sword, 'normally a",
-    "hundred gold. But for you, 75 gold and that bronze sword of yours.'"
+    "'Remember,' says the trader, tapping the cloth over the steel sword, 'normally ",
+    STEEL_SWORD_FULL_PRICE, " gold. But for you,", STEEL_SWORD_PRICE, " gold and that bronze sword of yours.'"
   ),
   nothing_bought = "'Just looking? Look all you like. Looking is free.'",
   broke = "'Ah, no,' says the trader, shaking her head. 'You can't afford it.'"
@@ -64,6 +66,7 @@ TraderShop <- R6Class(
   inherit = Quest,
   public = list(
     weldfawr_sold = 0L,
+    bombs_sold    = 0L,
     steel_sold    = FALSE,
     steel_unlocked = FALSE,
     met           = FALSE,
@@ -92,6 +95,16 @@ TraderShop <- R6Class(
         list(item = "Healing cawl", price = CAWL_PRICE,
              label = paste0("Healing cawl (", CAWL_PRICE, " gold)"))
       )
+      bombs_left <- BOMB_STOCK - self$bombs_sold
+      if (bombs_left > 0L) {
+        offers[[length(offers) + 1L]] <- list(
+          item = "Hiraeth bomb", price = BOMB_PRICE,
+          label = paste0(
+            "Hiraeth bomb (", BOMB_PRICE, " gold, ", bombs_left, " left, ",
+            HIRAETH_BOMB_DAMAGE, " damage in battle)"
+          )
+        )
+      }
       left <- WELDFAWR_STOCK - self$weldfawr_sold
       if (left > 0L) {
         offers[[length(offers) + 1L]] <- list(
@@ -115,6 +128,7 @@ TraderShop <- R6Class(
       list(
         status        = self$status,
         weldfawr_sold = self$weldfawr_sold,
+        bombs_sold    = self$bombs_sold,
         steel_sold    = self$steel_sold,
         steel_unlocked = self$steel_unlocked,
         met           = self$met
@@ -124,6 +138,7 @@ TraderShop <- R6Class(
     restore = function(x) {
       super$restore(x)
       self$weldfawr_sold <- if (is.null(x$weldfawr_sold)) 0L else as.integer(x$weldfawr_sold)
+      self$bombs_sold    <- if (is.null(x$bombs_sold)) 0L else as.integer(x$bombs_sold)
       self$steel_sold    <- isTRUE(x$steel_sold)
       self$steel_unlocked <- isTRUE(x$steel_unlocked)
       self$met           <- isTRUE(x$met)
@@ -173,10 +188,11 @@ TraderShop <- R6Class(
         return(FALSE)
       }
 
-      player$lose_gold(offer$price)
+      player$spend_gold(offer$price)
       if (!is.null(offer$trade_in)) player$remove_item(offer$trade_in)
       player$add_item(offer$item)
       if (offer$item == "Weldfawr") self$weldfawr_sold <- self$weldfawr_sold + 1L
+      if (offer$item == "Hiraeth bomb") self$bombs_sold <- self$bombs_sold + 1L
       if (offer$item == "Steel sword") self$steel_sold <- TRUE
 
       ui_say(

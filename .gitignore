@@ -38,3 +38,6 @@ vignettes/*.pdf
 # R Environment Variables
 .Renviron
 .posit/assistant
+
+# Save files from playtesting
+Save *.RDS

@@ -2,6 +2,8 @@
 # takes the player and the game and returns list(consumed = <lgl>, message = <chr>),
 # plus show_status = TRUE if health and armour should be reported afterwards.
 # Gear adds `damage_bonus` (best weapon carried) or `armour_bonus` (summed).
+# A `battle_only` item can only be used in a fight, and its effect then also
+# receives the enemy. A `hint` is a short note on what it does, shown in menus.
 Item <- R6Class(
   "Item",
   public = list(
@@ -11,9 +13,17 @@ Item <- R6Class(
     effect      = NULL,
     damage_bonus = 0,
     armour_bonus = 0,
+    # Wearable items share a slot, and only one item per slot can be worn.
+    slot         = NULL,
+    battle_only  = FALSE,
+    hint         = NULL,
 
     initialize = function(name, description, usable = FALSE, effect = NULL,
-                          damage_bonus = 0, armour_bonus = 0) {
+                          damage_bonus = 0, armour_bonus = 0, slot = NULL,
+                          battle_only = FALSE, hint = NULL) {
+      self$slot         <- slot
+      self$battle_only  <- battle_only
+      self$hint         <- hint
       self$name         <- name
       self$description  <- description
       self$usable       <- usable
@@ -22,12 +32,20 @@ Item <- R6Class(
       self$armour_bonus <- armour_bonus
     },
 
-    # `game` is NULL when no game is available (e.g. in unit tests).
-    use = function(player, game = NULL) {
+    # `game` is NULL when no game is available (e.g. in unit tests), and
+    # `enemy` is NULL outside a fight.
+    use = function(player, game = NULL, enemy = NULL) {
       if (!self$usable) {
         return(list(consumed = FALSE, message = paste0("The ", self$name, " cannot be used.")))
       }
-      self$effect(player, game)
+      if (self$battle_only && is.null(enemy)) {
+        return(list(consumed = FALSE, message = paste0("The ", self$name, " can only be used in battle.")))
+      }
+      if ("enemy" %in% names(formals(self$effect))) {
+        self$effect(player, game, enemy)
+      } else {
+        self$effect(player, game)
+      }
     }
   )
 )
@@ -37,14 +55,63 @@ RING_NAME  <- "Ring of Iechyd da"
 RING_HEAL  <- 1
 RING_STEPS <- 2L
 
+# The Ring of the Crachach earns CRACHACH_GOLD gold for every square travelled.
+CRACHACH_RING_NAME <- "Ring of the Crachach"
+CRACHACH_GOLD      <- 1
+
+RING_SLOT <- "ring"
+
+# The Hiraeth bomb does a fixed amount of damage to any enemy, whatever its
+# armour or level, and whatever the player's own level.
+HIRAETH_BOMB_DAMAGE <- 3
+
+# Effect shared by the magic rings: put the ring on (taking off any other ring,
+# since only one can be worn at once) or take it off.
+ring_effect <- function(name) {
+  force(name)
+  function(player, game) {
+    if (player$is_wearing(name)) {
+      player$unwear(name)
+      message <- paste0("You slip the ", name, " off your finger.")
+    } else {
+      removed <- player$wear(name)
+      message <- paste0(
+        "You slip on the ", name, ".",
+        if (length(removed) > 0L) paste0(" (You take off the ", removed[[1L]], " first.)")
+      )
+    }
+    list(consumed = FALSE, used = TRUE, message = message)
+  }
+}
+
+# Hand the player a magic ring. They put it on if they are not already wearing
+# one; either way they are told only one can be worn at once.
+receive_ring <- function(player, name) {
+  player$add_item(name)
+  ui_say("\n", ui_bold(paste(name, "added to your pack")), ".")
+
+  already <- player$worn_in_slot(RING_SLOT)
+  if (length(already) == 0L) {
+    player$wear(name)
+    ui_say("You put it on.")
+  } else {
+    ui_say("You are already wearing the ", already[[1L]], ", so it stays in your pack.")
+  }
+  ui_say(
+    "Only one magic ring can be worn at once. Use ", ui_bold("use_item()"),
+    " to swap between your rings."
+  )
+  invisible(NULL)
+}
+
 BRONZE_SWORD_BONUS <- 2
 IRON_ARMOUR_BONUS  <- 2
 # Steel is one step better than bronze, the same step bronze was over rusty iron.
 STEEL_SWORD_BONUS  <- BRONZE_SWORD_BONUS + 2
 
-# Reveals tiles within this distance of the player: a 7 x 7 block without its
+# Reveals tiles within this distance of the player: a 9 x 9 block without its
 # corners, which is as close to a circle as the grid allows.
-WELDFAWR_RADIUS <- 3.5
+WELDFAWR_RADIUS <- 4.5
 
 # Every item in the game, keyed by name. Add new items here.
 item_catalogue <- function() {
@@ -90,7 +157,7 @@ item_catalogue <- function() {
     ),
     "Rowan wood" = Item$new(
       "Rowan wood",
-      "A straight, supple branch of rowan from Gelert's grave, for a new harp neck."
+      "A straight, pale shaft of rowan from an Imperial armoury, for a new harp neck."
     ),
     "Gold torc" = Item$new(
       "Gold torc",
@@ -123,18 +190,37 @@ item_catalogue <- function() {
         "for every 2 squares you travel."
       ),
       usable = TRUE,
-      effect = function(player, game) {
-        if (player$is_wearing(RING_NAME)) {
-          player$unwear(RING_NAME)
-          list(consumed = FALSE, used = TRUE, message = "You slip the Ring of Iechyd da off your finger.")
-        } else {
-          player$wear(RING_NAME)
-          list(
-            consumed = FALSE, used = TRUE,
-            message = "You slip on the Ring of Iechyd da. A gentle warmth spreads through your hand."
+      slot   = RING_SLOT,
+      effect = ring_effect(RING_NAME)
+    ),
+    "Hiraeth bomb" = Item$new(
+      "Hiraeth bomb",
+      paste(
+        "A clay jar sealed with wax, full of longing for a home that is gone. Thrown, it",
+        "bursts into a wave of yearning that wounds any foe. Only useful in a fight."
+      ),
+      usable      = TRUE,
+      battle_only = TRUE,
+      hint        = paste0(HIRAETH_BOMB_DAMAGE, " damage, ignores armour"),
+      effect      = function(player, game, enemy) {
+        enemy$take_damage(HIRAETH_BOMB_DAMAGE)
+        list(
+          consumed = TRUE,
+          message  = paste0(
+            "You hurl a Hiraeth bomb. ", enemy$name, " takes ", HIRAETH_BOMB_DAMAGE, " damage."
           )
-        }
+        )
       }
+    ),
+    "Ring of the Crachach" = Item$new(
+      CRACHACH_RING_NAME,
+      paste(
+        "A heavy gold ring set with a fat garnet, the sort the Welsh gentry wear to be",
+        "noticed. While worn, it earns you 1 gold for every square you travel."
+      ),
+      usable = TRUE,
+      slot   = RING_SLOT,
+      effect = ring_effect(CRACHACH_RING_NAME)
     ),
     "Keystone" = Item$new(
       "Keystone",
@@ -195,9 +281,17 @@ get_item <- function(name) {
 }
 
 # Names of the usable items in the player's pack (duplicates included).
-usable_items <- function(player) {
+# Items the player can use now: battle-only items are offered only in a fight.
+usable_items <- function(player, in_battle = FALSE) {
   catalogue <- item_catalogue()
-  is_usable <- vapply(player$items, function(i) isTRUE(catalogue[[i]]$usable), logical(1))
+  is_usable <- vapply(
+    player$items,
+    function(i) {
+      item <- catalogue[[i]]
+      isTRUE(item$usable) && (in_battle || !item$battle_only)
+    },
+    logical(1)
+  )
   player$items[is_usable]
 }
 
@@ -207,16 +301,27 @@ count_labels <- function(x) {
   paste0(names(counts), ifelse(counts > 1L, paste0(" (x", counts, ")"), ""))
 }
 
-# Labels for a list of items: grouped counts, plus "(worn)" on anything worn.
+# Labels for a list of items: grouped counts, plus "(worn)" on anything worn and
+# a short note on what an item does where it has one.
 item_labels <- function(player, items = player$items) {
-  paste0(count_labels(items), ifelse(unique(items) %in% player$worn, " (worn)", ""))
+  names <- unique(items)
+  hints <- vapply(
+    names,
+    function(i) {
+      hint <- get_item(i)$hint
+      if (is.null(hint)) "" else paste0(" - ", hint)
+    },
+    character(1)
+  )
+  paste0(count_labels(items), ifelse(names %in% player$worn, " (worn)", ""), unname(hints))
 }
 
 # Menu loop for choosing and using an item. Returns TRUE if an item was
-# consumed (i.e. a turn was spent), FALSE if the player backed out.
-use_item_menu <- function(player, game = NULL) {
+# consumed (i.e. a turn was spent), FALSE if the player backed out. Pass the
+# `enemy` when in a fight to offer battle-only items too.
+use_item_menu <- function(player, game = NULL, enemy = NULL) {
   repeat {
-    usable <- usable_items(player)
+    usable <- usable_items(player, in_battle = !is.null(enemy))
     if (length(usable) == 0L) {
       ui_say("You rummage through your pack... but you have no usable items!")
       return(FALSE)
@@ -230,7 +335,7 @@ use_item_menu <- function(player, game = NULL) {
     }
 
     item   <- get_item(choices[[choice]])
-    result <- item$use(player, game)
+    result <- item$use(player, game, enemy)
     ui_say(result$message)
 
     if (result$consumed) {

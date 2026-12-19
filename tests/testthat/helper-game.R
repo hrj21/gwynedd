@@ -6,6 +6,7 @@ local_ui <- function(menu = integer(), env = parent.frame()) {
   log$said    <- character()
   log$redraws <- 0L
   log$menus   <- list()
+  log$achieved <- character()
   queue <- menu
 
   testthat::local_mocked_bindings(
@@ -19,6 +20,7 @@ local_ui <- function(menu = integer(), env = parent.frame()) {
       answer
     },
     ui_redraw_map = function(game) log$redraws <- log$redraws + 1L,
+    ui_achievement = function(a) log$achieved <- c(log$achieved, a$id),
     .env = env
   )
   log
@@ -82,3 +84,6 @@ make_enemy <- function(health = 1, strength = 1, armour = 0, agility = 1, dexter
     level = 1
   )
 }
+
+# How many healing cawls a new player starts with.
+START_CAWLS <- sum(Player$new()$items == "Healing cawl")

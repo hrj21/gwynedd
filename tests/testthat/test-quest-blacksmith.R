@@ -151,7 +151,10 @@ test_that("both ingots and enough gold finish the whole quest in one visit", {
 
   expect_equal(smith_quest(game)$status, "Complete")
   expect_equal(game$player$gold, 0)
-  expect_setequal(game$player$items, c("Bronze sword", "Iron armour", "Healing cawl", "Healing cawl"))
+  expect_setequal(
+    game$player$items,
+    c("Bronze sword", "Iron armour", unique(Player$new()$items[Player$new()$items != "Rusty sword"]))
+  )
 })
 
 test_that("the iron ingot is useless before the sword has been forged", {

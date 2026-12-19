@@ -8,7 +8,8 @@ instructions <- function() {
     "\nYou can move diagonally using ", ui_bold("ne(), se(), sw(), and nw()"), ".",
     "\n\nUse ", ui_bold("inventory()"), " to see your items, ",
     ui_bold("use_item()"), " to use them and ", ui_bold("map()"), " to check your map.",
-    "\n\nUse ", ui_bold("quests()"), " to review your quests and ",
+    "\n\nUse ", ui_bold("quests()"), " to review your quests, ",
+    ui_bold("achievements()"), " to see what you have earned and ",
     ui_bold("level_up()"), " to improve your traits when you level up.",
     "\n\nUse ", ui_bold("save_game()"), " and ", ui_bold("load_game()"),
     " to save and load your game.",
@@ -35,6 +36,7 @@ inventory <- function() {
 use_item <- function() {
   game <- get_game()
   if (use_item_menu(game$player, game)) {
+    game$update_achievements()
     ui_redraw_map(game)
   }
   invisible(NULL)
@@ -102,6 +104,7 @@ level_up <- function() {
     }
   }
 
+  game$update_achievements()
   ui_redraw_map(game)
   invisible(NULL)
 }

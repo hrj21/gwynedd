@@ -8,7 +8,7 @@ test_that("healing cawl is kept when already at full health", {
   player <- Player$new()
 
   expect_false(use_item_menu(player))
-  expect_equal(sum(player$items == "Healing cawl"), 3L)
+  expect_equal(sum(player$items == "Healing cawl"), START_CAWLS)
 })
 
 test_that("healing cawl heals up to the maximum and is consumed", {
@@ -18,7 +18,7 @@ test_that("healing cawl heals up to the maximum and is consumed", {
 
   expect_true(use_item_menu(player))
   expect_equal(player$health, 10)
-  expect_equal(sum(player$items == "Healing cawl"), 2L)
+  expect_equal(sum(player$items == "Healing cawl"), START_CAWLS - 1L)
   expect_match(paste(log$said, collapse = "\n"), "You healed 2 points")
 })
 
@@ -32,7 +32,7 @@ test_that("use_item_menu copes with having nothing usable", {
 })
 
 test_that("non-usable items are not offered", {
-  expect_equal(usable_items(Player$new()), rep("Healing cawl", 3L))
+  expect_equal(usable_items(Player$new()), rep("Healing cawl", START_CAWLS))
 })
 
 test_that("count_labels groups duplicates", {
@@ -56,7 +56,7 @@ test_that("inventory() lists gold and items", {
   local_game(Game$new(world = make_world()))
   inventory()
   expect_match(log$said[[1L]], "Gold: 0")
-  expect_match(log$said[[2L]], "Healing cawl (x3)", fixed = TRUE)
+  expect_match(log$said[[2L]], paste0("Healing cawl (x", START_CAWLS, ")"), fixed = TRUE)
 })
 
 test_that("level_up() spends level-ups until cancelled", {

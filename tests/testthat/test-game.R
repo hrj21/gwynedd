@@ -81,7 +81,7 @@ test_that("an ambush starts a fight with an enemy for the terrain", {
   game$move("north")
 
   expect_equal(fought, "Grass")
-  expect_equal(game$player$health, 9)
+  expect_equal(game$player$health, game$player$max_health) # fleeing costs no health
 })
 
 test_that("points of interest never trigger ambushes", {

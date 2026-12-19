@@ -6,3 +6,4 @@
 ^\.Rhistory$
 ^\.posit/assistant$
 ^dev$
+^Save .*\.RDS$

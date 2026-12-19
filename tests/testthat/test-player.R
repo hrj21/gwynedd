@@ -61,7 +61,7 @@ test_that("health and gold never go negative", {
 test_that("remove_item removes a single copy", {
   player <- Player$new()
   player$remove_item("Healing cawl")
-  expect_equal(sum(player$items == "Healing cawl"), 2L)
+  expect_equal(sum(player$items == "Healing cawl"), START_CAWLS - 1L)
   expect_error(player$remove_item("Dragon egg"), "No item")
 })
 

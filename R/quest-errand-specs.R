@@ -77,7 +77,7 @@ ERRAND_SPECS <- list(
     )
   ),
 
-  # ---- Dinas Emrys: hunt gwyllgi, then report back ---------------------------
+  # ---- Dinas Emrys: hunt afanc in the camp, then report back ---------------------------
   list(
     name   = "The red and the white",
     giver  = "Dinas Emrys",
@@ -93,16 +93,17 @@ ERRAND_SPECS <- list(
         "pool, two dragons lay sleeping: one red, one white.'"
       ),
       paste(
-        "'They are stirring. The war has frightened the whole land, and three gwyllgi have",
-        "been circling this hill for days, drawn by the dragons' dreams. If the hounds break",
-        "the pool's peace, the dragons wake, and I doubt Gwynedd or the Empire will survive",
-        "it. Hunt them for me, Aeriaid. Three gwyllgi. Then come back, and I shall pay you",
-        "what an old hermit has.'"
+        "'They are stirring. The war has frightened the whole land, and the afanc have",
+        "heard the dragons dream. They are the old mud-lurkers, and they are swarming in the",
+        "churned marshes of the Imperial camp to the east, where the Empire's wagons have",
+        "stirred up the silt. If they reach the pool, the dragons wake, and I doubt Gwynedd",
+        "or the Empire will survive it. Hunt them for me, Aeriaid. Three afanc, in the mud",
+        "of the camp. Then come back, and I shall pay you what an old hermit has.'"
       )
     ),
     reminder = paste(
-      "'Three gwyllgi,' says Emrys, without turning. 'They like the plains and the long",
-      "grass. The pool is restless. Do hurry.'"
+      "'Three afanc,' says Emrys, without turning. 'In the mud of the camp, to the east.",
+      "They lie still and wait for the careless. The pool is restless. Do hurry.'"
     ),
     finished = paste(
       "Emrys nods to you from beside the pool. The water is perfectly still, and so, for the",
@@ -110,19 +111,19 @@ ERRAND_SPECS <- list(
     ),
     steps = list(
       list(
-        kind    = "defeat", enemy = "^Gwyllgi$", count = 3L,
+        kind    = "defeat", enemy = "^Afanc$", count = 3L,
         journal = paste(
-          "Emrys at Dinas Emrys fears the gwyllgi circling his hill will wake the sleeping",
-          "dragons. I must defeat three gwyllgi, then return to him."
+          "Emrys at Dinas Emrys fears the afanc swarming in the mud of the Imperial camp, to the",
+          "east, will wake the sleeping dragons. I must defeat three afanc, then return to him."
         ),
         text    = paste(
-          "That is the third. Far to the north you feel it, a settling in the ground, like a",
-          "great sleeper turning over. Return to Emrys at Dinas Emrys."
+          "That is the third. Far to the north-west you feel it, a settling in the ground, like",
+          "a great sleeper turning over. Return to Emrys at Dinas Emrys."
         )
       ),
       list(
         kind    = "visit", poi = "Dinas Emrys",
-        journal = "I have defeated three gwyllgi. I must report back to Emrys at Dinas Emrys.",
+        journal = "I have defeated three afanc. I must report back to Emrys at Dinas Emrys.",
         text    = c(
           paste(
             "Emrys listens with his eyes closed. 'Yes... I feel it too. The pool is quiet, and",
@@ -138,12 +139,12 @@ ERRAND_SPECS <- list(
     ),
     reward = 70,
     done   = paste(
-      "I slew three gwyllgi for Emrys, and the dragons beneath Dinas Emrys sleep on. He paid",
-      "me for it."
+      "I slew three afanc in the mud of the Imperial camp for Emrys, and the dragons beneath",
+      "Dinas Emrys sleep on. He paid me for it."
     )
   ),
 
-  # ---- Tryfan: a long errand for two materials --------------------------------
+  # ---- Tryfan: fetch two harp parts from the Imperial camp --------------------------------
   list(
     name   = "A harp for the hills",
     giver  = "Tryfan",
@@ -160,15 +161,17 @@ ERRAND_SPECS <- list(
         "kindling.'"
       ),
       paste(
-        "'I can mend it, with good gut strings and a rowan branch for the neck. The trader in",
-        "Caernarfon market keeps strings; she was at my cousin's wedding. And there is a",
-        "rowan at Gelert's grave, far south. Bring me both, Aeriaid, and I will pay you what",
-        "a lord's patronage left me, and with a song.'"
+        "'I can mend it, with good gut strings and a rowan shaft for the neck. But the Empire",
+        "took every good instrument in the north to its camp in the north-east, and carts",
+        "of strings with them. At Tomen y Mur they pile the loot on wagons. And at Caerhun",
+        "they keep pikes, and the best pike shafts are rowan. Bring me strings and a shaft,",
+        "Aeriaid, and I will pay you what a lord's patronage left me, and with a song.'"
       )
     ),
     reminder = paste(
-      "'Strings from the trader in Caernarfon,' says Branwen, 'and rowan wood from Gelert's",
-      "grave. A long road, I know. I'll be here, humming badly.'"
+      "'Strings from the loot wagons at Tomen y Mur,' says Branwen, 'and a rowan shaft from",
+      "the armoury at Caerhun. Both in the camp. A dangerous road, I know. I'll be here,",
+      "humming badly.'"
     ),
     finished = paste(
       "Branwen plays softly on her mended harp as you pass. The notes seem to hang among the",
@@ -176,37 +179,40 @@ ERRAND_SPECS <- list(
     ),
     steps = list(
       list(
-        kind    = "collect", poi = "Trader", gives = "Harp strings",
+        kind    = "collect", poi = "Tomen y Mur", gives = "Harp strings",
         journal = paste(
-          "Branwen the bard on Tryfan needs strings and rowan wood to mend her harp. First,",
-          "I must get harp strings from the trader in Caernarfon."
+          "Branwen the bard on Tryfan needs strings and rowan wood to mend her harp, and the",
+          "Empire has taken both to its camp. First, I must find harp strings among the loot",
+          "wagons at Tomen y Mur."
         ),
         text    = paste(
-          "'Strings for Branwen?' The trader digs through a crate and comes up with a coil",
-          "of gut, wrapped in cloth. 'She sang at my daughter's wedding. Take them, no",
-          "charge. Tell her the trader remembers.'"
+          "Among the supply wagons you find the looted instruments of half the north, piled",
+          "like firewood: fiddles, a crwth, a broken harp or two. In a crate of spare parts",
+          "you find a coil of fine gut strings wrapped in cloth, and slip them into your pack",
+          "while the guards argue over dice."
         )
       ),
       list(
-        kind    = "collect", poi = "Grave of Gelert", gives = "Rowan wood",
+        kind    = "collect", poi = "Caerhun", gives = "Rowan wood",
         journal = paste(
-          "I have harp strings. Now I must cut a rowan branch from the tree at Gelert's",
-          "grave."
+          "I have harp strings. Now I must find a rowan shaft for the harp's neck in the",
+          "armoury at Caerhun."
         ),
         text    = paste(
-          "You choose a straight, supple branch from the rowan above Gelert's grave, ask the",
-          "tree's pardon, and cut it with your knife. It smells sweet, like apples."
+          "In the armoury, behind a rack of pikes, you find the spare shafts, split from",
+          "young rowan, pale and straight. You choose the best and strip off the iron head",
+          "with your knife. It smells sweet, like apples, and it is not meant for killing."
         )
       ),
       list(
         kind    = "deliver", poi = "Tryfan", needs = c("Harp strings", "Rowan wood"),
         journal = paste(
-          "I have the strings and the rowan wood. I must take them back to Branwen the bard",
-          "on Tryfan."
+          "I have the strings and the rowan shaft from the camp. I must take them back to",
+          "Branwen the bard on Tryfan."
         ),
         missing = paste(
-          "'You have not got both,' says Branwen kindly. 'Strings and rowan. I cannot mend a",
-          "harp with hope.'"
+          "'You have not got both,' says Branwen kindly. 'Strings from Tomen y Mur, and rowan",
+          "from Caerhun. I cannot mend a harp with hope.'"
         ),
         text    = c(
           paste(
@@ -224,8 +230,8 @@ ERRAND_SPECS <- list(
     ),
     reward = 90,
     done   = paste(
-      "I fetched harp strings from Caernarfon and rowan wood from Gelert's grave, and",
-      "Branwen mended her harp and paid me."
+      "I fetched harp strings from Tomen y Mur and a rowan shaft from Caerhun, in the",
+      "Imperial camp, and Branwen mended her harp and paid me."
     )
   ),
 
@@ -345,6 +351,7 @@ ERRAND_SPECS <- list(
     steps = list(
       list(
         kind    = "deliver", poi = "Caernarfon City", needs = "Imperial ledger",
+        gives   = CRACHACH_RING_NAME,
         journal = paste(
           "Efa, a spy at Tomen y Mur, gave me the Imperial quartermaster's ledger. I must take",
           "it to the war council in Caernarfon City."
@@ -359,6 +366,12 @@ ERRAND_SPECS <- list(
             "'From a woman called Efa.' A long silence. 'Then she did not die for nothing.'",
             "The captain counts coins from the war chest into your hands. 'They'll never see",
             "it coming. Thank you, Aeriaid.'"
+          ),
+          paste(
+            "He hesitates, then slides something across the barrel: a heavy gold ring with a",
+            "garnet the size of a pea. 'Taken from a crachach who sold us out to the Empire,",
+            "one of the gentry who did well out of the occupation. It's a vulgar thing, but it's",
+            "magic, and it seems to like walking. Wear it, and let the traitors pay for the war.'"
           )
         )
       )
@@ -366,7 +379,7 @@ ERRAND_SPECS <- list(
     reward = 140,
     done   = paste(
       "I took a spy's ledger from the Imperial camp at Tomen y Mur to the war council in",
-      "Caernarfon, and was paid from the war chest."
+      "Caernarfon, and was paid from the war chest, and given the Ring of the Crachach."
     )
   ),
 

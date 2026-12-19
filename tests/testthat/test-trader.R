@@ -6,6 +6,11 @@ trader_game <- function(gold = 0) {
 
 shop <- function(game) game$quests[["The trader"]]
 
+# What the trader's menu says for the stock that never changes until sold.
+cawl_offer     <- paste0("Healing cawl (", CAWL_PRICE, " gold)")
+bomb_offer     <- paste0("Hiraeth bomb (", BOMB_PRICE, " gold, ", BOMB_STOCK, " left, ", HIRAETH_BOMB_DAMAGE, " damage in battle)")
+weldfawr_offer <- paste0("Weldfawr (", WELDFAWR_PRICE, " gold, ", WELDFAWR_STOCK, " left)")
+
 n_of <- function(game, item) sum(game$player$items == item)
 
 test_that("the trader is at 15,2 and her shop is not in the quest log", {
@@ -37,8 +42,8 @@ test_that("the menu lists prices, stock and the sword's bonus", {
   expect_equal(
     log$menus[[1L]],
     c(
-      "Healing cawl (3 gold)", "Weldfawr (8 gold, 3 left)",
-      "Steel sword (75 gold + your bronze sword, +4 damage)"
+      cawl_offer, bomb_offer, weldfawr_offer,
+      paste0("Steel sword (", STEEL_SWORD_PRICE, " gold + your bronze sword, +", STEEL_SWORD_BONUS, " damage)")
     )
   )
 })
@@ -49,7 +54,7 @@ test_that("steel is not for sale to someone with only the rusty sword", {
 
   game$visit_poi("Trader")
 
-  expect_equal(log$menus[[1L]], c("Healing cawl (3 gold)", "Weldfawr (8 gold, 3 left)"))
+  expect_equal(log$menus[[1L]], c(cawl_offer, bomb_offer, weldfawr_offer))
   expect_match(paste(log$said, collapse = "\n"), "bronze blade first")
   expect_false("Steel sword" %in% game$player$items)
 })
@@ -66,7 +71,7 @@ test_that("the trader notices the bronze sword once, then offers steel", {
 })
 
 test_that("steel can't be reached by the gate being skipped: the order is rusty, bronze, steel", {
-  local_ui(menu = c(0L, 0L, 3L, 0L))
+  local_ui(menu = c(0L, 0L, 4L, 0L))
   game <- trader_game(gold = 500)
   game$visit_poi("Trader") # rusty: no steel
   expect_false("Steel sword" %in% game$player$items)
@@ -78,37 +83,37 @@ test_that("steel can't be reached by the gate being skipped: the order is rusty,
   expect_equal(game$player$weapon_bonus(), STEEL_SWORD_BONUS)
 })
 
-test_that("any number of healing cawls can be bought at 3 gold each", {
+test_that("any number of healing cawls can be bought at the cawl price each", {
   local_ui(menu = c(1L, 1L, 1L, 1L, 0L))
-  game <- trader_game(gold = 20)
+  game <- trader_game(gold = 4 * CAWL_PRICE + 5)
 
   game$visit_poi("Trader")
 
-  expect_equal(game$player$gold, 8)
-  expect_equal(n_of(game, "Healing cawl"), 3L + 4L)
+  expect_equal(game$player$gold, 5)
+  expect_equal(n_of(game, "Healing cawl"), START_CAWLS + 4L)
 })
 
 test_that("purchases need enough gold", {
-  log <- local_ui(menu = c(1L, 2L, 3L, 0L))
+  log <- local_ui(menu = c(1L, 3L, 4L, 0L))
   game <- with_bronze(trader_game(gold = 2))
 
   game$visit_poi("Trader")
 
   expect_equal(game$player$gold, 2)
-  expect_equal(n_of(game, "Healing cawl"), 3L)
+  expect_equal(n_of(game, "Healing cawl"), START_CAWLS)
   expect_equal(n_of(game, "Weldfawr"), 0L)
   expect_false("Steel sword" %in% game$player$items)
   expect_equal(sum(grepl("can't afford it", log$said)), 3L)
   expect_equal(log$redraws, 0L)
 })
 
-test_that("at most three weldfawr are sold, at 8 gold each", {
-  log <- local_ui(menu = c(2L, 2L, 2L, 0L, 0L))
-  game <- trader_game(gold = 100)
+test_that("at most three weldfawr are sold, at the weldfawr price each", {
+  log <- local_ui(menu = c(3L, 3L, 3L, 0L, 0L))
+  game <- trader_game(gold = 4 * WELDFAWR_PRICE)
 
   game$visit_poi("Trader")
   expect_equal(n_of(game, "Weldfawr"), 3L)
-  expect_equal(game$player$gold, 100 - 3 * WELDFAWR_PRICE)
+  expect_equal(game$player$gold, WELDFAWR_PRICE)
   expect_equal(shop(game)$weldfawr_sold, 3L)
 
   # the offer disappears for the rest of the shop's life
@@ -117,9 +122,9 @@ test_that("at most three weldfawr are sold, at 8 gold each", {
   expect_false(any(grepl("Weldfawr", log$menus[[5L]])))
 })
 
-test_that("the steel sword can be bought once for 75 gold", {
-  log <- local_ui(menu = c(3L, 0L, 0L))
-  game <- with_bronze(trader_game(gold = 100))
+test_that("the steel sword can be bought once, at the trade-in price", {
+  log <- local_ui(menu = c(4L, 0L, 0L))
+  game <- with_bronze(trader_game(gold = STEEL_SWORD_PRICE + 25))
 
   game$visit_poi("Trader")
   expect_true("Steel sword" %in% game$player$items)
@@ -141,7 +146,7 @@ test_that("the steel sword is one step better than bronze, as bronze was over ru
 
 test_that("the map is redrawn only after something was bought", {
   log <- local_ui(menu = c(1L, 0L, 0L))
-  game <- trader_game(gold = 10)
+  game <- trader_game(gold = CAWL_PRICE)
 
   game$visit_poi("Trader")
   expect_equal(log$redraws, 1L)
@@ -157,8 +162,8 @@ test_that("leaving without buying gets a friendly remark", {
 })
 
 test_that("stock sold survives saving and loading", {
-  local_ui(menu = c(2L, 3L, 0L))
-  game <- local_game(with_bronze(trader_game(gold = 100)))
+  local_ui(menu = c(3L, 4L, 0L))
+  game <- local_game(with_bronze(trader_game(gold = WELDFAWR_PRICE + STEEL_SWORD_PRICE + 10)))
   game$visit_poi("Trader")
 
   path <- save_game("shop", path = withr::local_tempdir())
@@ -177,17 +182,17 @@ test_that("the trader explains her usual price and the trade-in deal", {
 
   game$visit_poi("Trader")
   said <- paste(log$said, collapse = "\n")
-  expect_match(said, "hundred gold, normally")
+  expect_match(said, paste0(STEEL_SWORD_FULL_PRICE, "\\s+gold, normally"))
   expect_match(said, "bronze sword")
-  expect_match(said, "75 gold")
+  expect_match(said, paste0(STEEL_SWORD_PRICE, "\\s*gold"))
 
   game$visit_poi("Trader") # the reminder on later visits
-  expect_match(paste(log$said, collapse = "\n"), "normally a hundred gold")
-  expect_equal(STEEL_SWORD_FULL_PRICE, 100)
+  expect_match(paste(log$said, collapse = "\n"), paste0("normally\\s+", STEEL_SWORD_FULL_PRICE))
+  expect_gt(STEEL_SWORD_FULL_PRICE, STEEL_SWORD_PRICE) # a genuine discount
 })
 
 test_that("the bronze sword is only handed over if the sale goes through", {
-  local_ui(menu = c(3L, 0L))
+  local_ui(menu = c(4L, 0L))
   game <- with_bronze(trader_game(gold = STEEL_SWORD_PRICE - 1))
 
   game$visit_poi("Trader")
@@ -198,12 +203,12 @@ test_that("the bronze sword is only handed over if the sale goes through", {
 })
 
 test_that("buying steel leaves exactly the right pack and bonus", {
-  log <- local_ui(menu = c(3L, 0L))
-  game <- with_bronze(trader_game(gold = 80))
+  log <- local_ui(menu = c(4L, 0L))
+  game <- with_bronze(trader_game(gold = STEEL_SWORD_PRICE + 5))
 
   game$visit_poi("Trader")
 
-  expect_equal(game$player$gold, 80 - STEEL_SWORD_PRICE)
+  expect_equal(game$player$gold, 5)
   expect_equal(n_of(game, "Steel sword"), 1L)
   expect_equal(n_of(game, "Bronze sword"), 0L)
   expect_equal(game$player$weapon_bonus(), STEEL_SWORD_BONUS)

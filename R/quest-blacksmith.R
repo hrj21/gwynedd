@@ -1,5 +1,5 @@
-BRONZE_SWORD_COST <- 25
-IRON_ARMOUR_COST  <- 50
+BRONZE_SWORD_COST <- 100
+IRON_ARMOUR_COST  <- 200
 
 BLACKSMITH_DESCRIPTIONS <- c(
   copper = paste(
@@ -199,7 +199,7 @@ BlacksmithQuest <- R6Class(
         return(FALSE)
       }
 
-      player$lose_gold(BRONZE_SWORD_COST)
+      player$spend_gold(BRONZE_SWORD_COST)
       player$remove_item("Copper ingot")
       if ("Rusty sword" %in% player$items) player$remove_item("Rusty sword")
       player$add_item("Bronze sword")
@@ -227,7 +227,7 @@ BlacksmithQuest <- R6Class(
         return(invisible(NULL))
       }
 
-      player$lose_gold(IRON_ARMOUR_COST)
+      player$spend_gold(IRON_ARMOUR_COST)
       player$remove_item("Iron ingot")
       player$add_item("Iron armour")
       self$stage       <- "done"

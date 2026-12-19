@@ -46,10 +46,6 @@ HOUND_TEXT <- list(
     "all I ask. Forgive an old fool.'"
   ),
   grave = c(
-    paste(
-      "Beneath a sycamore, encircled by a grand iron fence, a slate lies",
-      "scratched with the word: Gelert."
-    ),
     "You kneel and lay the bone on the stones. 'Rest well, old friend.'"
   ),
   grave_again = "The bone still lies where you left it, white against the grey stones.",
@@ -117,7 +113,7 @@ HoundGraveQuest <- R6Class(
           game$player$add_item("Bone")
           self$status <- "Active"
           ui_story(text$tafern, text$greeting, text$story, text$request)
-          ui_say("\n", quest_added_notice(), " ", ui_bold("Bone added to your pack"), ".")
+          ui_say("\n", quest_added_notice(), " ", ui_bold("Bone added to your pack\n"), ".")
         },
         Active = {
           if (self$bone_left) {

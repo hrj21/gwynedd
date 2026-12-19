@@ -54,10 +54,15 @@ plot_trait_gauges <- function(player) {
     ggplot2::theme_void()
 }
 
+# The player's level, with the number of unspent level-ups beside it: "3 (+2)".
+level_text <- function(player) {
+  if (player$level_ups > 0L) paste0(player$level, " (+", player$level_ups, ")") else as.character(player$level)
+}
+
 plot_player_summary <- function(player) {
   labels <- c("Level", "Experience", "Health", "Armour", "Ambush prob.", "Gold")
   values <- c(
-    player$level, player$experience,
+    level_text(player), player$experience,
     paste0(player$health, "/", player$max_health),
     player$total_armour(), round(player$ambush_probability(), 3), player$gold
   )

@@ -25,6 +25,11 @@ ui_bold <- function(...) {
   crayon::bold(...)
 }
 
+# Announce a newly unlocked achievement.
+ui_achievement <- function(a) {
+  message("\n*** Achievement unlocked: ", crayon::bold(a$name), " - ", a$description, " ***")
+}
+
 ui_redraw_map <- function(game) {
   print(render_map(game))
   invisible(NULL)

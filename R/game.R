@@ -9,6 +9,8 @@ Game <- R6Class(
     world  = NULL,
     quests = NULL,
     over   = FALSE,
+    # ids of the achievements unlocked so far
+    unlocked = character(),
 
     initialize = function(player = Player$new(),
                           world = World$new(),
@@ -42,6 +44,7 @@ Game <- R6Class(
       world$move_to(target[[1L]], target[[2L]])
       self$player$on_step()
       self$encounter()
+      self$update_achievements()
 
       if (!self$player$is_alive()) {
         self$over <- TRUE
@@ -49,6 +52,20 @@ Game <- R6Class(
       }
       ui_redraw_map(self)
       invisible(TRUE)
+    },
+
+    # Unlock any achievements the player has now earned, announcing each one.
+    # A check that cannot be evaluated (for example a quest that is not part of
+    # this game) simply counts as not earned.
+    update_achievements = function(announce = TRUE) {
+      for (a in ACHIEVEMENTS) {
+        if (a$id %in% self$unlocked) next
+        earned <- isTRUE(tryCatch(a$check(self), error = function(e) FALSE))
+        if (!earned) next
+        self$unlocked <- c(self$unlocked, a$id)
+        if (announce) ui_achievement(a)
+      }
+      invisible(self$unlocked)
     },
 
     # Do any quests (such as locked gates) forbid this step?
@@ -105,7 +122,8 @@ Game <- R6Class(
         save_version = SAVE_VERSION,
         player = self$player$to_list(),
         world  = self$world$to_list(),
-        quests = lapply(self$quests, function(q) q$to_list())
+        quests = lapply(self$quests, function(q) q$to_list()),
+        achievements = self$unlocked
       )
     }
   )
@@ -125,6 +143,13 @@ restore_game <- function(x) {
   game$world$restore(x$world)
   for (name in intersect(names(x$quests), names(game$quests))) {
     game$quests[[name]]$restore(x$quests[[name]])
+  }
+
+  if (is.null(x$achievements)) {
+    # An older save: credit what has already been earned, without a fanfare.
+    game$update_achievements(announce = FALSE)
+  } else {
+    game$unlocked <- as.character(x$achievements)
   }
   game
 }

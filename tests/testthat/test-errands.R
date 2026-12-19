@@ -223,7 +223,7 @@ test_that("errand quest state survives saving and loading", {
   game <- local_game(Game$new(world = make_world()))
   quest <- game$quests[["The red and the white"]]
   game$visit_poi("Dinas Emrys")
-  game$fight(make_enemy(name = "Gwyllgi"))
+  game$fight(make_enemy(name = "Afanc"))
 
   path <- save_game("errand", path = withr::local_tempdir())
   set_game(NULL)
@@ -274,16 +274,17 @@ test_that("The drover's letter: Cwm Idwal -> Caernarfon -> Cwm Idwal", {
   expect_false("Merchant's reply" %in% game$player$items)
 })
 
-test_that("The red and the white: three gwyllgi, then back to Dinas Emrys", {
-  local_ui(menu = rep(1L, 4))
-  local_rng(rep(TRUE, 4))
+test_that("The red and the white: three afanc, then back to Dinas Emrys", {
+  local_ui(menu = rep(1L, 5))
+  local_rng(rep(TRUE, 5))
   game <- Game$new(world = make_world())
   quest <- quest_of(game, "The red and the white")
   game$visit_poi("Dinas Emrys")
 
   game$fight(make_enemy(name = "Draig"))
+  game$fight(make_enemy(name = "Gwyllgi")) # not the right creature
   expect_equal(quest$progress, 0L)
-  for (i in 1:3) game$fight(make_enemy(name = "Gwyllgi"))
+  for (i in 1:3) game$fight(make_enemy(name = "Afanc"))
   expect_equal(quest$step, 2L)
   expect_equal(quest$status, "Active")
 
@@ -293,29 +294,67 @@ test_that("The red and the white: three gwyllgi, then back to Dinas Emrys", {
   expect_equal(game$player$gold, gold_before + 70)
 })
 
-test_that("A harp for the hills: Tryfan -> Trader -> Gelert's grave -> Tryfan", {
-  log <- local_ui(menu = 0L) # leave the trader's shop without buying
+test_that("A harp for the hills: Tryfan -> Tomen y Mur -> Caerhun -> Tryfan", {
+  log <- local_ui()
   game <- Game$new(world = make_world())
   quest <- quest_of(game, "A harp for the hills")
 
   game$visit_poi("Tryfan")
-  game$visit_poi("Grave of Gelert") # wrong order: nothing yet
+  game$visit_poi("Caerhun") # wrong order: the shaft is only collected second
   expect_false("Rowan wood" %in% game$player$items)
 
-  game$visit_poi("Trader")
+  game$visit_poi("Tomen y Mur")
   expect_true("Harp strings" %in% game$player$items)
   log$said <- character()
   game$visit_poi("Tryfan")
-  expect_equal(quest$status, "Active") # still missing the wood
-  expect_true(any(grepl("rowan wood from Gelert", log$said))) # Branwen's reminder
+  expect_equal(quest$status, "Active") # still missing the shaft
+  expect_true(any(grepl("rowan shaft from", log$said))) # Branwen's reminder
 
-  game$visit_poi("Grave of Gelert")
+  game$visit_poi("Caerhun")
   expect_true("Rowan wood" %in% game$player$items)
 
   game$visit_poi("Tryfan")
   expect_equal(quest$status, "Complete")
   expect_equal(game$player$gold, 90)
   expect_false(any(c("Harp strings", "Rowan wood") %in% game$player$items))
+})
+
+test_that("the harp's parts are found in the Imperial camp, in the north east", {
+  quest <- ErrandQuest$new(ERRAND_SPECS[[which(vapply(ERRAND_SPECS, function(s) s$name, "") == "A harp for the hills")]])
+  collects <- Filter(function(st) st$kind == "collect", quest$spec$steps)
+  expect_setequal(vapply(collects, function(st) st$poi, ""), c("Tomen y Mur", "Caerhun"))
+
+  pois <- read_table("pois.csv")
+  for (poi in c("Tomen y Mur", "Caerhun")) {
+    place <- pois[pois$name == poi, ]
+    expect_true(place$row <= 15L && place$col >= 20L, info = poi) # the camp: east of the river, in the north
+  }
+})
+
+test_that("no quest sends the player to hunt something that cannot be found where they are sent", {
+  encounters <- read_table("encounters.csv")
+  enemies <- read_table("enemies.csv")$name
+  for (spec in ERRAND_SPECS) {
+    for (step in spec$steps) {
+      if (step$kind != "defeat") next
+      targets <- enemies[grepl(step$enemy, enemies)]
+      expect_true(length(targets) > 0L, info = spec$name)
+      expect_true(any(targets %in% encounters$enemy), info = spec$name)
+    }
+  }
+})
+
+test_that("the afanc The red and the white asks for live on the mud of the camp", {
+  encounters <- read_table("encounters.csv")
+  expect_equal(unique(encounters$group[encounters$enemy == "Afanc"]), "Mud")
+
+  world <- World$new()
+  for (poi in c("Tomen y Mur", "Caerhun")) { # the camp's forts stand in mud
+    i <- which(world$tiles$poi == poi)
+    r <- world$tiles$row[[i]]; c <- world$tiles$col[[i]]
+    around <- world$tiles$group[world$tiles$row %in% (r - 1):(r + 1) & world$tiles$col %in% (c - 1):(c + 1)]
+    expect_true("Mud" %in% around, info = poi)
+  }
 })
 
 test_that("The barrow's plunder: caves, Copperopolis, then the barrow", {
@@ -384,7 +423,7 @@ test_that("the quest log shows the current step and progress", {
   local_rng(TRUE)
   game <- local_game(Game$new(world = make_world()))
   game$visit_poi("Dinas Emrys")
-  game$fight(make_enemy(name = "Gwyllgi"))
+  game$fight(make_enemy(name = "Afanc"))
 
   quests()
 
@@ -401,9 +440,9 @@ test_that("the rewards give a sensible spread of gold", {
 })
 
 test_that("Branwen asks for both items if the delivery step finds one missing", {
-  log <- local_ui(menu = 0L)
+  log <- local_ui()
   game <- Game$new(world = make_world())
-  play(game, "Tryfan", "Trader", "Grave of Gelert")
+  play(game, "Tryfan", "Tomen y Mur", "Caerhun")
   game$player$remove_item("Rowan wood")
   log$said <- character()
 

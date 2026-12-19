@@ -295,7 +295,7 @@ ConwySiege <- R6Class(
         return(FALSE)
       }
 
-      player$lose_gold(CONWY_BRIBE)
+      player$spend_gold(CONWY_BRIBE)
       self$bribed <- TRUE
       self$describe()
       ui_story(CONWY_TEXT$bribe_paid)

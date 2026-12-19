@@ -172,8 +172,7 @@ GARGOYLE_TEXT <- list(
     )
   ),
   caves_again = paste(
-    "You return to the ruined caves. The torches have burned out, and there is nothing",
-    "more here worth taking."
+    "You return to the ruined caves."
   )
 )
 

@@ -1,7 +1,7 @@
 test_that("scale_stat leaves level-1 stats unchanged and respects bounds", {
   expect_equal(scale_stat(5, level = 1), 5)
   expect_equal(scale_stat(0, level = 1, lower = 0L), 0)
-  expect_equal(scale_stat(5, level = 5), 7)
+  expect_equal(scale_stat(5, level = 5), 5 + floor(4 / ENEMY_GROWTH_LIMITER))
   expect_equal(scale_stat(8, level = 40), ENEMY_STAT_MAX)
   expect_equal(scale_stat(0, level = 1), 1)
 })
