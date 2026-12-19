@@ -23,3 +23,5 @@ Suggests:
     withr
 Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
+URL: https://github.com/hrj21/gwynedd
+BugReports: https://github.com/hrj21/gwynedd/issues
