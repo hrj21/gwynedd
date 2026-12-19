@@ -35,6 +35,13 @@ Enemy <- R6Class(
       invisible(self$health)
     },
 
+    # Strip up to `amount` armour (never below 0); returns how much was removed.
+    lose_armour = function(amount) {
+      removed <- min(amount, self$armour)
+      self$armour <- self$armour - removed
+      removed
+    },
+
     is_dead = function() {
       self$health < 1
     }
@@ -71,6 +78,8 @@ ambient_message <- function(group) {
 CHAMPION_STAT_CAP <- 8
 COMMANDER_STAT    <- 10
 COMMANDER_LEVEL   <- 10L
+# Her health is this many times what a character of her stats would have.
+COMMANDER_HEALTH_MULTIPLIER <- 2
 
 # A champion is an ordinary enemy of the player's level with its attributes
 # doubled, up to CHAMPION_STAT_CAP. It is never weaker than an ordinary enemy of
@@ -91,7 +100,7 @@ champion_enemy <- function(name, level, description = NULL) {
 # The Imperial commander: every stat is 10. A new object is made for every
 # fight, so after fleeing she is always back at full strength.
 commander_enemy <- function() {
-  Enemy$new(
+  commander <- Enemy$new(
     list(
       name        = "Imperial commander",
       health      = COMMANDER_STAT,
@@ -106,4 +115,7 @@ commander_enemy <- function() {
     ),
     level = COMMANDER_LEVEL
   )
+  # Enemy stats are capped at ENEMY_STAT_MAX, so her extra health is set here.
+  commander$health <- COMMANDER_HEALTH_MULTIPLIER * COMMANDER_STAT
+  commander
 }

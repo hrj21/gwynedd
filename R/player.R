@@ -47,7 +47,7 @@ Player <- R6Class(
     luck       = 1L,
     level_ups  = 0L,
     gold       = 0,
-    items      = c("Rusty sword", rep("Healing cawl", 5L), rep("Hiraeth bomb", 2L)),
+    items      = c("Rusty sword", rep("Healing cawl", 10L), rep("Hiraeth bomb", 2L)),
     worn       = character(),
     ring_steps = 0L,
     # Lifetime counters, used by achievements.

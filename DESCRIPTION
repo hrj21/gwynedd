@@ -1,6 +1,6 @@
 Package: gwynedd
 Title: A Fantasy Role Playing Game in R
-Version: 0.1.0
+Version: 0.9.0
 Authors@R: 
     person("Hefin", "Rhys", , "hefin.i.rhys@gmail.com", role = c("aut", "cre"),
            comment = c(Twitter = "@HRJ21"))

@@ -1,3 +1,6 @@
+# How many Hiraeth bombs the war council gives for the quartermaster's ledger.
+LEDGER_REWARD_BOMBS <- 5L
+
 # The errand quests. See quest-errand.R for what each field means. Locations are
 # points of interest from pois.csv, and items are in items.R.
 #
@@ -351,7 +354,7 @@ ERRAND_SPECS <- list(
     steps = list(
       list(
         kind    = "deliver", poi = "Caernarfon City", needs = "Imperial ledger",
-        gives   = CRACHACH_RING_NAME,
+        gives   = rep("Hiraeth bomb", LEDGER_REWARD_BOMBS),
         journal = paste(
           "Efa, a spy at Tomen y Mur, gave me the Imperial quartermaster's ledger. I must take",
           "it to the war council in Caernarfon City."
@@ -368,10 +371,11 @@ ERRAND_SPECS <- list(
             "it coming. Thank you, Aeriaid.'"
           ),
           paste(
-            "He hesitates, then slides something across the barrel: a heavy gold ring with a",
-            "garnet the size of a pea. 'Taken from a crachach who sold us out to the Empire,",
-            "one of the gentry who did well out of the occupation. It's a vulgar thing, but it's",
-            "magic, and it seems to like walking. Wear it, and let the traitors pay for the war.'"
+            "He hesitates, then nods to a lieutenant, who drags a crate across the boards and",
+            "lifts out sealed clay jars, one after another, each stamped with a spiral. 'Hiraeth",
+            "bombs,' says the captain. 'The druids make them from grief. Throw one, and it",
+            "wounds whatever it hits, however thick its armour, and strips some of the armour",
+            "away for the rest of the fight. Use them on the commander.'"
           )
         )
       )
@@ -379,7 +383,7 @@ ERRAND_SPECS <- list(
     reward = 140,
     done   = paste(
       "I took a spy's ledger from the Imperial camp at Tomen y Mur to the war council in",
-      "Caernarfon, and was paid from the war chest, and given the Ring of the Crachach."
+      "Caernarfon, and was paid from the war chest and given a crate of Hiraeth bombs."
     )
   ),
 

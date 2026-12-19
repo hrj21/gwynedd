@@ -16,38 +16,34 @@ flee_chance <- function(player_agility, enemy_agility) {
 ATTACK_ROLLS   <- 0:5
 ATTACK_WEIGHTS <- c(0.29, 0.24, 0.19, 0.14, 0.09, 0.05)
 
-# Probability of landing a hit, and the damage dealt by a hit: a data frame of
-# each possible damage value (after the enemy's armour) and its probability.
+# Probability of landing a hit, and the attack power of a hit: a data frame of
+# each possible power (strength plus the roll plus the best weapon's bonus) and
+# its probability. The enemy's armour is taken off this to give the damage dealt.
 attack_odds <- function(player, enemy) {
-  power  <- player$strength + ATTACK_ROLLS + player$weapon_bonus()
-  damage <- pmax(0, power - enemy$armour)
-  dist   <- tapply(ATTACK_WEIGHTS, damage, sum)
   list(
-    hit    = hit_chance(player$dexterity, enemy$agility, floor = 0.6),
-    damage = data.frame(
-      damage = as.integer(names(dist)),
-      prob   = as.numeric(dist)
+    hit   = hit_chance(player$dexterity, enemy$agility, floor = 0.6),
+    power = data.frame(
+      power = player$strength + ATTACK_ROLLS + player$weapon_bonus(),
+      prob  = ATTACK_WEIGHTS
     )
   )
 }
 
-# A tiny bar chart, like skimr's inline histograms: one block per damage value,
-# tallest where the damage is most likely.
+# A tiny bar chart, like skimr's inline histograms: one block per attack power,
+# tallest where the power is most likely.
 mini_histogram <- function(prob) {
   blocks <- c("\u2581", "\u2582", "\u2583", "\u2584", "\u2585", "\u2586", "\u2587", "\u2588")
   paste(blocks[pmax(1L, round(prob / max(prob) * length(blocks)))], collapse = "")
 }
 
 attack_label <- function(player, enemy) {
-  odds   <- attack_odds(player, enemy)
-  hit    <- sprintf("%d%% to hit", round(100 * odds$hit))
-  damage <- odds$damage
-  if (max(damage$damage) == 0) {
-    return(paste0("Attack (", hit, ", but their armour blocks all damage)"))
-  }
+  odds  <- attack_odds(player, enemy)
+  power <- odds$power
   paste0(
-    "Attack (", hit, ", damage ", min(damage$damage), "-", max(damage$damage), " ",
-    mini_histogram(damage$prob), ")"
+    "Attack (", sprintf("%d%% to hit", round(100 * odds$hit)), ", power ",
+    min(power$power), "-", max(power$power), " ", mini_histogram(power$prob),
+    if (enemy$armour > 0) paste0(", enemy armour ", enemy$armour),
+    ")"
   )
 }
 
@@ -224,7 +220,8 @@ Combat <- R6Class(
     announce_status = function() {
       ui_say(
         "You ", self$player$health, "/", self$player$max_health, " HP  |  ",
-        self$enemy$name, " ", self$enemy$health, " HP"
+        self$enemy$name, " ", self$enemy$health, " HP",
+        if (self$enemy$armour > 0) paste0(", ", self$enemy$armour, " armour")
       )
     }
   )

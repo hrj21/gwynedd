@@ -86,11 +86,17 @@ test_that("a second ring received stays in the pack while one is worn, with the 
   expect_match(said, "Only one magic ring can be worn at once")
 })
 
+# Play the Gelert quest through to its reward.
+gelert_reward <- function(game) {
+  game$visit_poi("Caernarfon City")
+  game$visit_poi("Grave of Gelert")
+  game$visit_poi("Caernarfon City")
+}
+
 test_that("both rings carry the notice when received through quests", {
   log <- local_ui()
   game <- Game$new(world = make_world())
-  game$visit_poi("Tomen y Mur")
-  game$visit_poi("Caernarfon City")
+  gelert_reward(game)
   expect_equal(sum(grepl("Only one magic ring can be worn at once", log$said)), 1L)
 
   game$quests[["Missing daughter"]]$status <- "Complete"
@@ -99,9 +105,27 @@ test_that("both rings carry the notice when received through quests", {
   expect_equal(sum(grepl("Only one magic ring can be worn at once", log$said)), 2L)
 })
 
+test_that("receiving a ring says what it does when worn", {
+  log <- local_ui()
+  player <- Player$new()
+  receive_ring(player, CRACHACH_RING_NAME)
+  expect_match(
+    paste(log$said, collapse = "\n"),
+    paste0("When worn, it earns you ", CRACHACH_GOLD, " gold for every square you travel"), fixed = TRUE
+  )
+
+  log <- local_ui()
+  receive_ring(Player$new(), RING_NAME)
+  expect_match(
+    paste(log$said, collapse = "\n"),
+    paste0("When worn, it restores ", RING_HEAL, " health for every ", RING_STEPS, " squares you travel"),
+    fixed = TRUE
+  )
+})
+
 # ---- the Ring of the Crachach -------------------------------------------------------
 
-test_that("the Crachach ring pays one gold per square while worn", {
+test_that("the Crachach ring pays its gold per square while worn", {
   local_ui()
   local_rng(rep(FALSE, 20))
   game <- ring_world_game()
@@ -110,7 +134,8 @@ test_that("the Crachach ring pays one gold per square while worn", {
 
   for (direction in c("north", "east", "south", "west", "northeast")) game$move(direction)
 
-  expect_equal(game$player$gold, 5)
+  expect_equal(game$player$gold, 5 * CRACHACH_GOLD)
+  expect_equal(CRACHACH_GOLD, 5)
 })
 
 test_that("it pays nothing when not worn, or on blocked steps", {
@@ -136,29 +161,40 @@ test_that("only the worn ring's effect applies when swapping", {
   game$player$wear(CRACHACH_RING_NAME)
   game$move("north")
   game$move("north")
-  expect_equal(game$player$gold, 2)
+  expect_equal(game$player$gold, 2 * CRACHACH_GOLD)
   expect_equal(game$player$health, 5) # no healing from the other ring
 
   game$player$wear(RING_NAME)
   game$move("south")
   game$move("south")
-  expect_equal(game$player$gold, 2) # no more gold
+  expect_equal(game$player$gold, 2 * CRACHACH_GOLD) # no more gold
   expect_equal(game$player$health, 6) # healing instead
 })
 
-test_that("the quartermaster's ledger quest rewards the Crachach ring, put on at once", {
+test_that("the Gelert quest rewards the Crachach ring, put on at once, with what it does", {
   log <- local_ui()
   game <- Game$new(world = make_world())
-  quest <- game$quests[["The quartermaster's ledger"]]
+  quest <- game$quests[["A bone for Gelert"]]
 
-  game$visit_poi("Tomen y Mur")
-  game$visit_poi("Caernarfon City")
+  gelert_reward(game)
 
   expect_equal(quest$status, "Complete")
   expect_true(CRACHACH_RING_NAME %in% game$player$items)
   expect_true(game$player$is_wearing(CRACHACH_RING_NAME))
-  expect_equal(game$player$gold, quest$spec$reward)
-  expect_match(paste(log$said, collapse = "\n"), "crachach")
+  expect_equal(game$player$gold, HOUND_REWARD_GOLD) # the old rewards are kept
+  expect_true("Weldfawr" %in% game$player$items)
+  said <- paste(log$said, collapse = "\n")
+  expect_match(said, "crachach wear them at court")
+  expect_match(said, "earns you 5 gold for every square you travel")
+  expect_match(quest$description, "Ring of the Crachach")
+})
+
+test_that("the ledger quest no longer gives the ring", {
+  local_ui()
+  game <- Game$new(world = make_world())
+  game$visit_poi("Tomen y Mur")
+  game$visit_poi("Caernarfon City")
+  expect_false(CRACHACH_RING_NAME %in% game$player$items)
 })
 
 test_that("the ring reward is kept in the pack if another ring is already worn", {
@@ -167,8 +203,7 @@ test_that("the ring reward is kept in the pack if another ring is already worn",
   game$player$add_item(RING_NAME)
   game$player$wear(RING_NAME)
 
-  game$visit_poi("Tomen y Mur")
-  game$visit_poi("Caernarfon City")
+  gelert_reward(game)
 
   expect_true(CRACHACH_RING_NAME %in% game$player$items)
   expect_true(game$player$is_wearing(RING_NAME))

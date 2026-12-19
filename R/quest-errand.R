@@ -142,12 +142,13 @@ ErrandQuest <- R6Class(
     },
 
     give = function(items, game) {
-      for (item in items) {
+      for (item in unique(items)) {
+        n <- sum(items == item)
         if (!is.null(get_item(item)$slot)) {
           receive_ring(game$player, item) # rings come with the one-at-a-time notice
         } else {
-          game$player$add_item(item)
-          ui_say("\n", ui_bold(paste(item, "added to your pack")), ".")
+          for (i in seq_len(n)) game$player$add_item(item)
+          ui_say("\n", ui_bold(paste(count_labels(rep(item, n)), "added to your pack")), ".")
         }
       }
     },

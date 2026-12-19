@@ -1,6 +1,7 @@
 CAWL_PRICE        <- 15
+CAWL_STOCK        <- 15L
 WELDFAWR_PRICE    <- 30
-WELDFAWR_STOCK    <- 3L
+WELDFAWR_STOCK    <- 5L
 BOMB_PRICE        <- 45
 BOMB_STOCK        <- 10L
 STEEL_SWORD_FULL_PRICE <- 500  # her usual price
@@ -55,6 +56,19 @@ TRADER_TEXT <- list(
     STEEL_SWORD_FULL_PRICE, " gold. But for you,", STEEL_SWORD_PRICE, " gold and that bronze sword of yours.'"
   ),
   nothing_bought = "'Just looking? Look all you like. Looking is free.'",
+  sold_out = paste(
+    "'Sold out, I'm afraid,' says the trader, spreading her hands over the empty crates.",
+    "'Every last cawl, bomb and bottle. Come back when the next cart gets through, if it",
+    "ever does.'"
+  ),
+  sold_out_but_steel = paste(
+    "'And apart from that I'm sold out of everything,' says the trader. 'Come back with a",
+    "bronze sword, Aeriaid.'"
+  ),
+  cleared_out = paste(
+    "The trader counts the last coins into her purse and turns an empty crate over with a",
+    "sigh. 'That's the lot,' she says. 'You've cleared me out. Hwyl fawr, Aeriaid.'"
+  ),
   broke = "'Ah, no,' says the trader, shaking her head. 'You can't afford it.'"
 )
 
@@ -67,6 +81,7 @@ TraderShop <- R6Class(
   public = list(
     weldfawr_sold = 0L,
     bombs_sold    = 0L,
+    cawls_sold    = 0L,
     steel_sold    = FALSE,
     steel_unlocked = FALSE,
     met           = FALSE,
@@ -91,17 +106,21 @@ TraderShop <- R6Class(
 
     # What is on offer now to `player`: a list of list(item, price, label).
     offers = function(player) {
-      offers <- list(
-        list(item = "Healing cawl", price = CAWL_PRICE,
-             label = paste0("Healing cawl (", CAWL_PRICE, " gold)"))
-      )
+      offers <- list()
+      cawls_left <- CAWL_STOCK - self$cawls_sold
+      if (cawls_left > 0L) {
+        offers[[1L]] <- list(
+          item = "Healing cawl", price = CAWL_PRICE,
+          label = paste0("Healing cawl (", CAWL_PRICE, " gold, ", cawls_left, " left)")
+        )
+      }
       bombs_left <- BOMB_STOCK - self$bombs_sold
       if (bombs_left > 0L) {
         offers[[length(offers) + 1L]] <- list(
           item = "Hiraeth bomb", price = BOMB_PRICE,
           label = paste0(
             "Hiraeth bomb (", BOMB_PRICE, " gold, ", bombs_left, " left, ",
-            HIRAETH_BOMB_DAMAGE, " damage in battle)"
+            HIRAETH_BOMB_DAMAGE, " damage, -", HIRAETH_BOMB_ARMOUR_LOSS, " armour in battle)"
           )
         )
       }
@@ -129,6 +148,7 @@ TraderShop <- R6Class(
         status        = self$status,
         weldfawr_sold = self$weldfawr_sold,
         bombs_sold    = self$bombs_sold,
+        cawls_sold    = self$cawls_sold,
         steel_sold    = self$steel_sold,
         steel_unlocked = self$steel_unlocked,
         met           = self$met
@@ -139,6 +159,7 @@ TraderShop <- R6Class(
       super$restore(x)
       self$weldfawr_sold <- if (is.null(x$weldfawr_sold)) 0L else as.integer(x$weldfawr_sold)
       self$bombs_sold    <- if (is.null(x$bombs_sold)) 0L else as.integer(x$bombs_sold)
+      self$cawls_sold    <- if (is.null(x$cawls_sold)) 0L else as.integer(x$cawls_sold)
       self$steel_sold    <- isTRUE(x$steel_sold)
       self$steel_unlocked <- isTRUE(x$steel_unlocked)
       self$met           <- isTRUE(x$met)
@@ -165,8 +186,25 @@ TraderShop <- R6Class(
       }
 
       bought <- FALSE
+      cleared_out <- FALSE
       repeat {
         offers <- self$offers(game$player)
+
+        # Nothing to sell: say so, rather than opening an empty menu.
+        if (length(offers) == 0L) {
+          ui_story(
+            if (bought) {
+              TRADER_TEXT$cleared_out
+            } else if (!self$steel_sold) {
+              TRADER_TEXT$sold_out_but_steel
+            } else {
+              TRADER_TEXT$sold_out
+            }
+          )
+          cleared_out <- TRUE
+          break
+        }
+
         choice <- ui_menu(
           vapply(offers, function(o) o$label, character(1)),
           title = paste0("What will you buy? You have ", game$player$gold, " gold (0 to leave):")
@@ -175,7 +213,9 @@ TraderShop <- R6Class(
         if (private$sell(game, offers[[choice]])) bought <- TRUE
       }
 
-      ui_story(if (bought) pick(TRADER_TEXT$farewell) else TRADER_TEXT$nothing_bought)
+      if (!cleared_out) {
+        ui_story(if (bought) pick(TRADER_TEXT$farewell) else TRADER_TEXT$nothing_bought)
+      }
       if (bought) ui_redraw_map(game)
       invisible(NULL)
     },
@@ -193,6 +233,7 @@ TraderShop <- R6Class(
       player$add_item(offer$item)
       if (offer$item == "Weldfawr") self$weldfawr_sold <- self$weldfawr_sold + 1L
       if (offer$item == "Hiraeth bomb") self$bombs_sold <- self$bombs_sold + 1L
+      if (offer$item == "Healing cawl") self$cawls_sold <- self$cawls_sold + 1L
       if (offer$item == "Steel sword") self$steel_sold <- TRUE
 
       ui_say(

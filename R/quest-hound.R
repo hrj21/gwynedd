@@ -8,7 +8,7 @@ HOUND_DESCRIPTIONS <- c(
   ),
   Complete = paste(
     "I left the bone on Gelert's grave. The gentleman in the Caernarfon tafern rewarded",
-    "me with gold, healing cawl and a potion of weldfawr."
+    "me with gold, healing cawl, a potion of weldfawr and his Ring of the Crachach."
   )
 )
 
@@ -60,6 +60,12 @@ HOUND_TEXT <- list(
       "then a small stoppered vial of milky blue liquid. 'Weldfawr. A druid sold it to",
       "me, so that I might find my way to the grave. I never dared use it. It shows you",
       "the land for miles about. Use it better than I would have.'"
+    ),
+    paste(
+      "Last, he twists a heavy gold ring with a garnet the size of a pea from his finger.",
+      "'And this. The crachach wear them at court, to be noticed, and I was noticed,",
+      "once. It is of no use to a man in a tafern. It is magic, they say, and it likes to",
+      "see its wearer on the move. Go and be noticed, Aeriaid. Win.'"
     )
   ),
   finished = paste(
@@ -151,10 +157,12 @@ HoundGraveQuest <- R6Class(
       self$description <- HOUND_DESCRIPTIONS[["Complete"]]
 
       ui_say(
-        "\n", ui_bold("Quest complete"), ". You have gained ", ui_bold("20 gold"), ", ",
-        ui_bold("2 healing cawls"), " and a potion of ", ui_bold("weldfawr"), ". Use ",
-        ui_bold("use_item()"), " to drink it."
+        "\n", ui_bold("Quest complete"), ". You have gained ", ui_bold(paste(HOUND_REWARD_GOLD, "gold")),
+        ", ", ui_bold(paste(HOUND_REWARD_CAWLS, "healing cawls")), ", a potion of ",
+        ui_bold("weldfawr"), " and the ", ui_bold(CRACHACH_RING_NAME), ". Use ",
+        ui_bold("use_item()"), " to drink the weldfawr."
       )
+      receive_ring(player, CRACHACH_RING_NAME)
     }
   )
 )

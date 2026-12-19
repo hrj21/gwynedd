@@ -15,7 +15,7 @@ MISSING_DAUGHTER_TEXT <- list(
   ),
   request = paste(
     "'Unless my eyes deceive me, you are the Aeriaid', he said. 'Please, you must help me.",
-    "My daughter is a soldier in your army, she was stationed just North-West of here. We",
+    "My daughter is a soldier in your army, she was stationed just North of here. We",
     "have not heard from her since the battle. Please, you must find her for me, I beg of",
     "you!'"
   ),
@@ -59,7 +59,7 @@ MissingDaughterQuest <- R6Class(
         "Missing daughter",
         paste(
           "A father in the Burned Hamlet begged you to find his daughter.",
-          "She was last seen in the North-Western plains."
+          "She was last seen in the North of the plains."
         ),
         status = "Hidden"
       )

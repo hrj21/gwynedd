@@ -180,7 +180,7 @@ test_that("each new fight gets a fresh chance of failing to flee", {
 
 # ---- the menu shows the odds -------------------------------------------------------
 
-test_that("the attack option shows the chance to hit and the damage range", {
+test_that("the attack option shows the chance to hit and the range of attack power", {
   log <- local_ui(menu = 3L)
   local_rng(TRUE)
   player <- Player$new() # strength 1: power 1-6
@@ -189,8 +189,9 @@ test_that("the attack option shows the chance to hit and the damage range", {
   Combat$new(player, enemy)$run()
 
   attack <- log$menus[[1L]][[1L]]
-  expect_match(attack, "^Attack \\(\\d+% to hit, damage 0-5 ")
+  expect_match(attack, "^Attack \\(\\d+% to hit, power 1-6 ")
   expect_match(attack, "\u2587|\u2588")
+  expect_false(grepl("damage", attack))
 })
 
 test_that("the flee option shows the chance to escape, and 'certain' after a failure", {
@@ -212,26 +213,46 @@ test_that("the odds shown agree with the model", {
   odds <- attack_odds(player, enemy)
 
   expect_equal(odds$hit, hit_chance(player$dexterity, 4, floor = 0.6))
-  expect_equal(sum(odds$damage$prob), 1)
-  expect_equal(odds$damage$damage, 1:6) # strength 1 + 0..5
+  expect_equal(sum(odds$power$prob), 1)
+  expect_equal(odds$power$power, 1:6) # strength 1 + 0..5
 })
 
-test_that("armour shifts and clips the damage range, and can block everything", {
+test_that("the power shown does not depend on the enemy's armour, which is shown beside it", {
   player <- Player$new()
-  odds <- attack_odds(player, make_enemy(armour = 3))
-  expect_equal(odds$damage$damage, 0:3)
-  expect_equal(odds$damage$prob[[1L]], sum(ATTACK_WEIGHTS[1:3])) # rolls of 1-3 all do nothing
+  expect_equal(attack_odds(player, make_enemy(armour = 3))$power$power, 1:6)
+  expect_equal(attack_odds(player, make_enemy(armour = 10))$power$power, 1:6)
 
-  expect_match(attack_label(player, make_enemy(armour = 10)), "armour blocks all damage")
+  expect_match(attack_label(player, make_enemy(armour = 3)), "power 1-6 .*, enemy armour 3\\)$")
+  expect_false(grepl("armour", attack_label(player, make_enemy(armour = 0))))
 })
 
-test_that("weapons and strength raise the damage shown", {
+test_that("weapons and strength raise the power shown", {
   player <- Player$new()
   player$strength <- 4L
   player$items <- "Steel sword"
-  enemy <- make_enemy(armour = 0)
-  odds <- attack_odds(player, enemy)
-  expect_equal(range(odds$damage$damage), c(4 + STEEL_SWORD_BONUS, 9 + STEEL_SWORD_BONUS))
+  odds <- attack_odds(player, make_enemy(armour = 0))
+  expect_equal(range(odds$power$power), c(4 + STEEL_SWORD_BONUS, 9 + STEEL_SWORD_BONUS))
+  expect_match(attack_label(player, make_enemy()), paste0("power ", 4 + STEEL_SWORD_BONUS, "-", 9 + STEEL_SWORD_BONUS, " "))
+})
+
+test_that("the histogram follows the chance of each attack power", {
+  player <- Player$new()
+  odds <- attack_odds(player, make_enemy())
+  expect_equal(odds$power$prob, ATTACK_WEIGHTS)
+  expect_match(attack_label(player, make_enemy()), mini_histogram(ATTACK_WEIGHTS), fixed = TRUE)
+})
+
+test_that("the status line shows the enemy's armour once it has some", {
+  log <- local_ui(menu = c(1L, 3L))
+  local_rng(c(TRUE, FALSE, TRUE))
+  Combat$new(Player$new(), make_enemy(health = 10, armour = 2))$run()
+  # power 1 cannot get through 2 armour, so the enemy is unhurt
+  expect_true(any(grepl("Test Beast 10 HP, 2 armour", log$said, fixed = TRUE)))
+
+  log <- local_ui(menu = c(1L, 3L))
+  local_rng(c(TRUE, FALSE, TRUE))
+  Combat$new(Player$new(), make_enemy(health = 10, armour = 0))$run()
+  expect_true(any(grepl("Test Beast 9 HP$", log$said)))
 })
 
 test_that("the mini histogram is tallest at the most likely damage", {

@@ -17,10 +17,14 @@ Item <- R6Class(
     slot         = NULL,
     battle_only  = FALSE,
     hint         = NULL,
+    # For wearable items: what they do while worn, as a phrase such as
+    # "earns you 5 gold for every square you travel".
+    worn_effect  = NULL,
 
     initialize = function(name, description, usable = FALSE, effect = NULL,
                           damage_bonus = 0, armour_bonus = 0, slot = NULL,
-                          battle_only = FALSE, hint = NULL) {
+                          battle_only = FALSE, hint = NULL, worn_effect = NULL) {
+      self$worn_effect  <- worn_effect
       self$slot         <- slot
       self$battle_only  <- battle_only
       self$hint         <- hint
@@ -57,13 +61,16 @@ RING_STEPS <- 2L
 
 # The Ring of the Crachach earns CRACHACH_GOLD gold for every square travelled.
 CRACHACH_RING_NAME <- "Ring of the Crachach"
-CRACHACH_GOLD      <- 1
+CRACHACH_GOLD      <- 5
 
 RING_SLOT <- "ring"
 
 # The Hiraeth bomb does a fixed amount of damage to any enemy, whatever its
 # armour or level, and whatever the player's own level.
 HIRAETH_BOMB_DAMAGE <- 3
+# It also strips this much armour from the enemy (never below 0) for the rest
+# of the fight.
+HIRAETH_BOMB_ARMOUR_LOSS <- 3
 
 # Effect shared by the magic rings: put the ring on (taking off any other ring,
 # since only one can be worn at once) or take it off.
@@ -89,6 +96,9 @@ ring_effect <- function(name) {
 receive_ring <- function(player, name) {
   player$add_item(name)
   ui_say("\n", ui_bold(paste(name, "added to your pack")), ".")
+
+  worn_effect <- get_item(name)$worn_effect
+  if (!is.null(worn_effect)) ui_say("When worn, it ", worn_effect, ".")
 
   already <- player$worn_in_slot(RING_SLOT)
   if (length(already) == 0L) {
@@ -185,42 +195,47 @@ item_catalogue <- function() {
     ),
     "Ring of Iechyd da" = Item$new(
       "Ring of Iechyd da",
-      paste(
-        "A plain silver ring engraved with a Welsh toast. While worn, it restores 1 health",
-        "for every 2 squares you travel."
+      paste0(
+        "A plain silver ring engraved with a Welsh toast. While worn, it restores ", RING_HEAL,
+        " health for every ", RING_STEPS, " squares you travel."
       ),
-      usable = TRUE,
-      slot   = RING_SLOT,
-      effect = ring_effect(RING_NAME)
+      usable      = TRUE,
+      slot        = RING_SLOT,
+      worn_effect = paste0("restores ", RING_HEAL, " health for every ", RING_STEPS, " squares you travel"),
+      effect      = ring_effect(RING_NAME)
     ),
     "Hiraeth bomb" = Item$new(
       "Hiraeth bomb",
       paste(
         "A clay jar sealed with wax, full of longing for a home that is gone. Thrown, it",
-        "bursts into a wave of yearning that wounds any foe. Only useful in a fight."
+        "bursts into a wave of yearning that wounds any foe, whatever its armour, and",
+        "strips away some of that armour for the rest of the fight. Only useful in a fight."
       ),
       usable      = TRUE,
       battle_only = TRUE,
-      hint        = paste0(HIRAETH_BOMB_DAMAGE, " damage, ignores armour"),
+      hint        = paste0(HIRAETH_BOMB_DAMAGE, " damage, -", HIRAETH_BOMB_ARMOUR_LOSS, " armour"),
       effect      = function(player, game, enemy) {
         enemy$take_damage(HIRAETH_BOMB_DAMAGE)
+        stripped <- if (enemy$is_dead()) 0 else enemy$lose_armour(HIRAETH_BOMB_ARMOUR_LOSS)
         list(
           consumed = TRUE,
           message  = paste0(
-            "You hurl a Hiraeth bomb. ", enemy$name, " takes ", HIRAETH_BOMB_DAMAGE, " damage."
+            "You hurl a Hiraeth bomb. ", enemy$name, " takes ", HIRAETH_BOMB_DAMAGE, " damage",
+            if (stripped > 0) paste0(" and loses ", stripped, " armour"), "."
           )
         )
       }
     ),
     "Ring of the Crachach" = Item$new(
       CRACHACH_RING_NAME,
-      paste(
-        "A heavy gold ring set with a fat garnet, the sort the Welsh gentry wear to be",
-        "noticed. While worn, it earns you 1 gold for every square you travel."
+      paste0(
+        "A heavy gold ring set with a fat garnet, the sort the Welsh gentry wear to be ",
+        "noticed. While worn, it earns you ", CRACHACH_GOLD, " gold for every square you travel."
       ),
-      usable = TRUE,
-      slot   = RING_SLOT,
-      effect = ring_effect(CRACHACH_RING_NAME)
+      usable      = TRUE,
+      slot        = RING_SLOT,
+      worn_effect = paste0("earns you ", CRACHACH_GOLD, " gold for every square you travel"),
+      effect      = ring_effect(CRACHACH_RING_NAME)
     ),
     "Keystone" = Item$new(
       "Keystone",

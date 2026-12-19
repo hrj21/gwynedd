@@ -65,21 +65,23 @@ test_that("a champion can be given its own description", {
   expect_equal(champion$description, "A very pointy man.")
 })
 
-test_that("the Imperial commander has every stat at 10, whatever the player's level", {
+test_that("the Imperial commander has every stat at 10 but twice the health", {
   commander <- commander_enemy()
   expect_equal(commander$name, "Imperial commander")
   expect_equal(
-    c(commander$health, commander$armour, commander$dexterity, commander$strength, commander$agility),
-    rep(10, 5)
+    c(commander$armour, commander$dexterity, commander$strength, commander$agility),
+    rep(10, 4)
   )
+  expect_equal(commander$health, 20)
+  expect_equal(commander$health, COMMANDER_HEALTH_MULTIPLIER * COMMANDER_STAT)
   expect_match(commander$description, "war hammer")
 })
 
 test_that("every call to commander_enemy() gives a fresh, full-strength commander", {
   first <- commander_enemy()
   first$take_damage(7)
-  expect_equal(first$health, 3)
-  expect_equal(commander_enemy()$health, 10)
+  expect_equal(first$health, commander_enemy()$health - 7)
+  expect_equal(commander_enemy()$health, 20)
 })
 
 # ---- the locked gate ---------------------------------------------------------------
@@ -329,9 +331,9 @@ test_that("she has dialogue before the fight, and the fight is against stats of 
 })
 
 test_that("defeating her completes Liberate Gwynedd and the siege quest", {
-  log <- local_ui(menu = rep(1L, 3))
-  # three winning hits, with her missing in between
-  local_rng(c(TRUE, FALSE, TRUE, FALSE, TRUE))
+  log <- local_ui(menu = rep(1L, 5))
+  # five winning hits (4 damage each against her 20 health), with her missing in between
+  local_rng(c(TRUE, rep(c(FALSE, TRUE), 4)))
   game <- conwy_game()
   quest <- commander_ready(game)
   make_strong(game$player)
@@ -414,9 +416,9 @@ test_that("a fleeing player finds the commander back at full health", {
   damaged <- made[[1L]]$health
   game$move("east")
 
-  expect_lt(damaged, 10)
+  expect_lt(damaged, 20)
   expect_length(made, 2L)
-  expect_equal(made[[2L]]$health, 10)
+  expect_equal(made[[2L]]$health, 20)
   expect_false(identical(made[[1L]], made[[2L]]))
 })
 

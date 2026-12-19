@@ -14,8 +14,9 @@ test_that("the bomb is a battle-only item with a short summary of its effect", {
   bomb <- get_item("Hiraeth bomb")
   expect_true(bomb$usable)
   expect_true(bomb$battle_only)
-  expect_equal(bomb$hint, "3 damage, ignores armour")
+  expect_equal(bomb$hint, "3 damage, -3 armour")
   expect_equal(HIRAETH_BOMB_DAMAGE, 3)
+  expect_equal(HIRAETH_BOMB_ARMOUR_LOSS, 3)
 })
 
 test_that("outside a fight the bomb is not offered and cannot be used", {
@@ -36,14 +37,14 @@ test_that("outside a fight the bomb is not offered and cannot be used", {
 test_that("in a fight the menu offers the bomb and says what it does", {
   log <- local_ui(menu = 0L)
   use_item_menu(Player$new(), enemy = make_enemy())
-  expect_true("Hiraeth bomb (x2) - 3 damage, ignores armour" %in% log$menus[[1L]])
+  expect_true("Hiraeth bomb (x2) - 3 damage, -3 armour" %in% log$menus[[1L]])
 })
 
 test_that("inventory() shows the bomb's effect", {
   log <- local_ui()
   local_game(bomb_game())
   inventory()
-  expect_match(paste(log$said, collapse = "\n"), "Hiraeth bomb (x2) - 3 damage, ignores armour", fixed = TRUE)
+  expect_match(paste(log$said, collapse = "\n"), "Hiraeth bomb (x2) - 3 damage, -3 armour", fixed = TRUE)
 })
 
 # ---- using it ---------------------------------------------------------------------
@@ -200,4 +201,97 @@ test_that("saves from before the bomb existed still load, with the stock untouch
   saved$quests[["The trader"]]$bombs_sold <- NULL
   restored <- restore_game(saved)
   expect_equal(shop_of(restored)$bombs_sold, 0L)
+})
+
+# ---- it strips armour too -----------------------------------------------------------
+
+throw_bomb <- function(enemy, player = Player$new()) {
+  local_ui(menu = 2L, env = parent.frame())
+  use_item_menu(player, enemy = enemy)
+}
+
+test_that("a bomb takes 3 armour off the enemy as well as doing damage", {
+  enemy <- make_enemy(health = 9, armour = 5)
+  throw_bomb(enemy)
+  expect_equal(enemy$health, 6)
+  expect_equal(enemy$armour, 2)
+})
+
+test_that("armour never goes below zero", {
+  low <- make_enemy(health = 9, armour = 2)
+  throw_bomb(low)
+  expect_equal(low$armour, 0)
+
+  none <- make_enemy(health = 9, armour = 0)
+  throw_bomb(none)
+  expect_equal(none$armour, 0)
+
+  exact <- make_enemy(health = 9, armour = 3)
+  throw_bomb(exact)
+  expect_equal(exact$armour, 0)
+})
+
+test_that("the stripped armour is gone for the rest of the fight", {
+  enemy <- make_enemy(health = 10, armour = 3)
+  player <- Player$new()
+  expect_equal(attack_odds(player, enemy)$power$power, 1:6) # power is unaffected by armour
+  throw_bomb(enemy, player)
+
+  local_ui(menu = c(1L, 3L)) # attack, then flee
+  local_rng(c(TRUE, FALSE, TRUE)) # hit, enemy misses, flee works
+  Combat$new(player, enemy)$run()
+
+  # the lowest roll is power 1, and there is no armour left to reduce it
+  expect_equal(enemy$health, 10 - HIRAETH_BOMB_DAMAGE - 1)
+})
+
+test_that("the message says how much armour was lost, and says nothing when there was none", {
+  log <- local_ui(menu = 2L)
+  use_item_menu(Player$new(), enemy = make_enemy(health = 9, armour = 5))
+  expect_true(any(grepl("takes 3 damage and loses 3 armour\\.$", log$said)))
+
+  log <- local_ui(menu = 2L)
+  use_item_menu(Player$new(), enemy = make_enemy(health = 9, armour = 2))
+  expect_true(any(grepl("takes 3 damage and loses 2 armour\\.$", log$said)))
+
+  log <- local_ui(menu = 2L)
+  use_item_menu(Player$new(), enemy = make_enemy(health = 9, armour = 0))
+  expect_true(any(grepl("takes 3 damage\\.$", log$said)))
+})
+
+test_that("the damage still ignores armour however much there is", {
+  enemy <- make_enemy(health = 9, armour = 10)
+  throw_bomb(enemy)
+  expect_equal(enemy$health, 6)
+  expect_equal(enemy$armour, 7)
+})
+
+test_that("lose_armour reports what it removed", {
+  enemy <- make_enemy(armour = 2)
+  expect_equal(enemy$lose_armour(5), 2)
+  expect_equal(enemy$armour, 0)
+  expect_equal(enemy$lose_armour(5), 0)
+})
+
+test_that("the trader's bomb offer describes the armour loss", {
+  log <- local_ui(menu = 0L)
+  Game$new(world = make_world())$visit_poi("Trader")
+  offer <- log$menus[[1L]][grepl("Hiraeth", log$menus[[1L]])]
+  expect_match(offer, paste0("-", HIRAETH_BOMB_ARMOUR_LOSS, " armour in battle"), fixed = TRUE)
+})
+
+test_that("the war council's reward for the ledger is a crate of bombs", {
+  log <- local_ui()
+  game <- Game$new(world = make_world())
+  before <- sum(game$player$items == "Hiraeth bomb")
+
+  game$visit_poi("Tomen y Mur")
+  game$visit_poi("Caernarfon City")
+
+  expect_equal(sum(game$player$items == "Hiraeth bomb"), before + LEDGER_REWARD_BOMBS)
+  expect_false(CRACHACH_RING_NAME %in% game$player$items)
+  expect_equal(game$quests[["The quartermaster's ledger"]]$status, "Complete")
+  said <- paste(log$said, collapse = "\n")
+  expect_match(said, paste0("Hiraeth bomb (x", LEDGER_REWARD_BOMBS, ") added to your pack"), fixed = TRUE)
+  expect_match(said, "Hiraeth\\s+bombs")
 })

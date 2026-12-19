@@ -170,8 +170,7 @@ RygbiQuest <- R6Class(
       self$description <- RYGBI_DESCRIPTIONS[["Complete"]]
 
       ui_say(
-        "\n", ui_bold("Quest complete"), ". You have gained the ", ui_bold(RING_NAME),
-        ", which restores 1 health for every 2 squares you travel."
+        "\n", ui_bold("Quest complete"), ". You have gained the ", ui_bold(RING_NAME), "."
       )
       receive_ring(player, RING_NAME)
     }
