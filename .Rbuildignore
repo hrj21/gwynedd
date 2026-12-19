@@ -8,3 +8,4 @@
 ^dev$
 ^Save .*\.RDS$
 ^\.github$
+^cran-comments\.md$

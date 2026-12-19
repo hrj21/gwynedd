@@ -9,11 +9,11 @@
 A fantasy, text-based role playing game played from the R console. Players explore the realm of Gwynedd, a map of fog-shrouded terrain and points of interest. They fight creatures from Welsh folklore, complete quests, collect items and gold, and level up their character.
 }
 \author{
-\strong{Maintainer}: Hefin Rhys \email{hefin.i.rhys@gmail.com} (Twitter: @HRJ21)
+\strong{Maintainer}: Hefin Rhys \email{hefin.i.rhys@gmail.com}
 
 Authors:
 \itemize{
-  \item Hefin Rhys \email{hefin.i.rhys@gmail.com} (Twitter: @HRJ21)
+  \item Hefin Rhys \email{hefin.i.rhys@gmail.com}
 }
 
 }
