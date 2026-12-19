@@ -194,6 +194,12 @@ achievement_lines <- function(game) {
 #' earn them.
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   # Achievements are unlocked as you play. See what there is to earn:
+#'   achievements()
+#' }
 #' @export
 achievements <- function() {
   game <- get_game(allow_over = TRUE)

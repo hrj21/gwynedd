@@ -43,9 +43,12 @@ functions \code{n()}, \code{ne()}, \code{e()}, \code{se()}, \code{s()}, \code{sw
 shortcuts for it. Water and the edges of the map cannot be crossed.
 }
 \examples{
-\dontrun{
-new_game()
-go("north")
-nw()
+if (interactive()) {
+  new_game()
+  go("north")
+
+  # The short forms do the same thing:
+  nw()
+  e()
 }
 }

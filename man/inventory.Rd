@@ -12,3 +12,9 @@ Invisibly, \code{NULL}.
 \description{
 Show your inventory
 }
+\examples{
+if (interactive()) {
+  new_game()
+  inventory()
+}
+}

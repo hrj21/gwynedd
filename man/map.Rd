@@ -12,3 +12,10 @@ Invisibly, \code{NULL}.
 \description{
 Draws the map of the realm of Gwynedd alongside your stats.
 }
+\examples{
+if (interactive()) {
+  new_game()
+  n()
+  map()
+}
+}

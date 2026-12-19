@@ -15,3 +15,10 @@ Invisibly, \code{TRUE} if the game was restored and \code{FALSE} otherwise.
 \description{
 Load a saved game
 }
+\examples{
+if (interactive()) {
+  new_game()
+  saved <- save_game("my-adventure", path = tempdir())
+  load_game(saved)
+}
+}

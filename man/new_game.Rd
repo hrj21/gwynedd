@@ -12,3 +12,8 @@ Invisibly, \code{NULL}.
 \description{
 Start a new adventure
 }
+\examples{
+if (interactive()) {
+  new_game()
+}
+}

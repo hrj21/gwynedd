@@ -3,6 +3,12 @@
 #' @description Draws the map of the realm of Gwynedd alongside your stats.
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   n()
+#'   map()
+#' }
 #' @export
 map <- function() {
   ui_redraw_map(get_game())

@@ -12,3 +12,8 @@ Invisibly, \code{NULL}.
 \description{
 Show the game instructions
 }
+\examples{
+if (interactive()) {
+  instructions()
+}
+}

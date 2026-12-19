@@ -10,10 +10,13 @@
 #'
 #' @return Invisibly, `TRUE` if you moved and `FALSE` if something blocked you.
 #' @examples
-#' \dontrun{
-#' new_game()
-#' go("north")
-#' nw()
+#' if (interactive()) {
+#'   new_game()
+#'   go("north")
+#'
+#'   # The short forms do the same thing:
+#'   nw()
+#'   e()
 #' }
 #' @rdname movement
 #' @export

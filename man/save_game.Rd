@@ -18,3 +18,11 @@ Invisibly, the path of the save file.
 \description{
 Save the game
 }
+\examples{
+if (interactive()) {
+  new_game()
+  # Save to a temporary folder, then load the game back:
+  saved <- save_game("my-adventure", path = tempdir())
+  load_game(saved)
+}
+}

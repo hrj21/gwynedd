@@ -12,3 +12,9 @@ Invisibly, \code{NULL}.
 \description{
 Show your active and completed quests
 }
+\examples{
+if (interactive()) {
+  new_game()
+  quests()
+}
+}

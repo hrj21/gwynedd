@@ -1,6 +1,10 @@
 #' Start a new adventure
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#' }
 #' @export
 new_game <- function() {
   ui_say(read_text("opening.txt"))

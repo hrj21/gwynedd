@@ -5,6 +5,13 @@
 #'   working directory.
 #'
 #' @return Invisibly, the path of the save file.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   # Save to a temporary folder, then load the game back:
+#'   saved <- save_game("my-adventure", path = tempdir())
+#'   load_game(saved)
+#' }
 #' @export
 save_game <- function(filename = NULL, path = ".") {
   game <- get_game()
@@ -27,6 +34,12 @@ save_game <- function(filename = NULL, path = ".") {
 #' @param filename Path to a save file created by [save_game()].
 #'
 #' @return Invisibly, `TRUE` if the game was restored and `FALSE` otherwise.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   saved <- save_game("my-adventure", path = tempdir())
+#'   load_game(saved)
+#' }
 #' @export
 load_game <- function(filename) {
   saved <- tryCatch(

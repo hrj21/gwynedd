@@ -1,6 +1,10 @@
 #' Show the game instructions
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   instructions()
+#' }
 #' @export
 instructions <- function() {
   ui_say(
@@ -21,6 +25,11 @@ instructions <- function() {
 #' Show your inventory
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   inventory()
+#' }
 #' @export
 inventory <- function() {
   player <- get_game()$player
@@ -32,6 +41,12 @@ inventory <- function() {
 #' Use an item from your inventory
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   # Choose a usable item, such as a healing cawl, from a menu:
+#'   use_item()
+#' }
 #' @export
 use_item <- function() {
   game <- get_game()
@@ -45,6 +60,11 @@ use_item <- function() {
 #' Show your active and completed quests
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   quests()
+#' }
 #' @export
 quests <- function() {
   visible <- get_game()$visible_quests()
@@ -77,6 +97,12 @@ quests <- function() {
 #'   ambushed.
 #'
 #' @return Invisibly, `NULL`.
+#' @examples
+#' if (interactive()) {
+#'   new_game()
+#'   # Does nothing until you have enough experience to level up:
+#'   level_up()
+#' }
 #' @export
 level_up <- function() {
   game   <- get_game()

@@ -19,3 +19,10 @@ Spend level-ups on one of four traits:
 ambushed.
 }
 }
+\examples{
+if (interactive()) {
+  new_game()
+  # Does nothing until you have enough experience to level up:
+  level_up()
+}
+}

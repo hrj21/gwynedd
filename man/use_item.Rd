@@ -12,3 +12,10 @@ Invisibly, \code{NULL}.
 \description{
 Use an item from your inventory
 }
+\examples{
+if (interactive()) {
+  new_game()
+  # Choose a usable item, such as a healing cawl, from a menu:
+  use_item()
+}
+}

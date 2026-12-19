@@ -14,3 +14,10 @@ Lists the achievements you have unlocked and those still to earn, with
 progress towards the ones that need a count. A few are hidden until you
 earn them.
 }
+\examples{
+if (interactive()) {
+  new_game()
+  # Achievements are unlocked as you play. See what there is to earn:
+  achievements()
+}
+}
